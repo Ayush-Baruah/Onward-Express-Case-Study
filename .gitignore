@@ -2,6 +2,10 @@
 __pycache__/
 *.py[codz]
 *$py.class
+*.py[cod]
+*.egg-info/
+dist/
+build/
 
 # C extensions
 *.so
@@ -221,3 +225,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Local environment variables
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Local datasets and generated enrichment results
+data/input/*
+data/output/*
