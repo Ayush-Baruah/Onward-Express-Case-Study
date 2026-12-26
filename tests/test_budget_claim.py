@@ -1,171 +1,127 @@
-from datetime import date
 from decimal import Decimal
 from movie_budget_enrichment.models import BudgetClaim
 from pydantic import ValidationError
 
 import pytest
 
+
 # -------------------------
 # Budget claim tests
 # -------------------------
 
 
-def test_valid_budget_claim():
-    claim = BudgetClaim(
-        imdb_id="tt1234567",
-        amount=Decimal("85000000"),
-        currency="USD",
-        budget_type="production",
-        budget_basis="gross",
-        source_name="Example Trade Publication",
-        source_url="https://example.com/movie-budget",
-        source_type="trade_publication",
-        evidence_quote="The film was produced on a budget of $85 million.",
-        published_date=date(2019, 5, 10),
-        source_reliability="high",
-        claim_confidence="high",
-        verification_status="verified",
-    )
+def valid_budget_claim_data():
+    return {
+        "claim_id": "claim_001",
+        "imdb_id": "tt1234567",
+        "amount": Decimal("85000000"),
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "gross",
+        "claim_confidence": "high",
+        "confidence_score": 0.95,
+        "verification_status": "verified",
+    }
 
+
+def test_budget_claim_accepts_valid_data():
+    claim = BudgetClaim(**valid_budget_claim_data())
+
+    assert claim.claim_id == "claim_001"
+    assert claim.imdb_id == "tt1234567"
     assert claim.amount == Decimal("85000000")
     assert claim.currency == "USD"
     assert claim.budget_type == "production"
     assert claim.budget_basis == "gross"
-    assert claim.source_type == "trade_publication"
-    assert claim.source_reliability == "high"
     assert claim.claim_confidence == "high"
+    assert claim.confidence_score == 0.95
     assert claim.verification_status == "verified"
 
 
 def test_total_budget_claim_can_define_its_scope():
-    claim = BudgetClaim(
-        imdb_id="tt1234567",
-        amount=Decimal("120000000"),
-        currency="USD",
-        budget_type="total",
-        budget_basis="unspecified",
-        total_scope=["production", "marketing"],
-        source_name="Example Publication",
-        source_url="https://example.com/total-budget",
-        source_type="news_publication",
-        evidence_quote="The total cost of production and marketing was $120 million.",
-        source_reliability="medium",
-        claim_confidence="medium",
-        verification_status="unverified",
-    )
+    data = valid_budget_claim_data()
+    data.update({
+        "budget_type": "total",
+        "budget_basis": "unspecified",
+        "total_scope": ["production", "marketing"],
+    })
+
+    claim = BudgetClaim(**data)
 
     assert claim.total_scope == ["production", "marketing"]
 
 
 def test_total_budget_claim_can_have_unknown_scope():
-    claim = BudgetClaim(
-        imdb_id="tt1234567",
-        amount=Decimal("120000000"),
-        currency="USD",
-        budget_type="total",
-        budget_basis="unspecified",
-        total_scope=None,
-        source_name="Example Publication",
-        source_url="https://example.com/total-budget",
-        source_type="news_publication",
-        evidence_quote="The film had a total budget of $120 million.",
-        source_reliability="medium",
-        claim_confidence="medium",
-        verification_status="unverified",
-    )
+    data = valid_budget_claim_data()
+    data.update({
+        "budget_type": "total",
+        "budget_basis": "unspecified",
+        "total_scope": None,
+    })
+
+    claim = BudgetClaim(**data)
 
     assert claim.total_scope is None
 
 
 def test_non_total_claim_cannot_define_total_scope():
+    data = valid_budget_claim_data()
+    data["total_scope"] = ["production", "marketing"]
+
     with pytest.raises(ValidationError):
-        BudgetClaim(
-            imdb_id="tt1234567",
-            amount=Decimal("85000000"),
-            currency="USD",
-            budget_type="production",
-            budget_basis="gross",
-            total_scope=["production", "marketing"],
-            source_name="Example Publication",
-            source_url="https://example.com/budget",
-            source_type="news_publication",
-            evidence_quote="The film had a production budget of $85 million.",
-            source_reliability="medium",
-            claim_confidence="medium",
-            verification_status="unverified",
-        )
+        BudgetClaim(**data)
 
 
 def test_budget_amount_must_be_positive():
+    data = valid_budget_claim_data()
+    data["amount"] = Decimal("-100")
+
     with pytest.raises(ValidationError):
-        BudgetClaim(
-            imdb_id="tt1234567",
-            amount=Decimal("-100"),
-            currency="USD",
-            budget_type="production",
-            budget_basis="gross",
-            source_name="Example Publication",
-            source_url="https://example.com/budget",
-            source_type="news_publication",
-            evidence_quote="The film had a production budget.",
-            source_reliability="medium",
-            claim_confidence="low",
-            verification_status="unverified",
-        )
+        BudgetClaim(**data)
 
 
-def test_currency_must_have_three_letters():
+def test_currency_must_have_three_uppercase_letters():
+    invalid_currencies = [
+        "US",
+        "USDD",
+        "usd",
+        "U1D",
+    ]
+
+    for currency in invalid_currencies:
+        data = valid_budget_claim_data()
+        data["currency"] = currency
+
+        with pytest.raises(ValidationError):
+            BudgetClaim(**data)
+
+
+def test_budget_claim_rejects_invalid_imdb_id():
+    data = valid_budget_claim_data()
+    data["imdb_id"] = "1234567"
+
     with pytest.raises(ValidationError):
-        BudgetClaim(
-            imdb_id="tt1234567",
-            amount=Decimal("85000000"),
-            currency="US",
-            budget_type="production",
-            budget_basis="gross",
-            source_name="Example Publication",
-            source_url="https://example.com/budget",
-            source_type="news_publication",
-            evidence_quote="The film had a production budget.",
-            source_reliability="medium",
-            claim_confidence="medium",
-            verification_status="unverified",
-        )
+        BudgetClaim(**data)
 
 
-def test_evidence_quote_cannot_be_empty():
+def test_budget_claim_rejects_empty_claim_id():
+    data = valid_budget_claim_data()
+    data["claim_id"] = "   "
+
     with pytest.raises(ValidationError):
-        BudgetClaim(
-            imdb_id="tt1234567",
-            amount=Decimal("85000000"),
-            currency="USD",
-            budget_type="production",
-            budget_basis="gross",
-            source_name="Example Publication",
-            source_url="https://example.com/budget",
-            source_type="news_publication",
-            evidence_quote="   ",
-            source_reliability="medium",
-            claim_confidence="medium",
-            verification_status="unverified",
-        )
+        BudgetClaim(**data)
 
 
-def test_source_url_must_be_valid():
+@pytest.mark.parametrize(
+    "confidence_score",
+    [-0.1, 1.1, -1, 2],
+)
+def test_confidence_score_must_be_between_zero_and_one(confidence_score):
+    data = valid_budget_claim_data()
+    data["confidence_score"] = confidence_score
+
     with pytest.raises(ValidationError):
-        BudgetClaim(
-            imdb_id="tt1234567",
-            amount=Decimal("85000000"),
-            currency="USD",
-            budget_type="production",
-            budget_basis="gross",
-            source_name="Example Publication",
-            source_url="not-a-url",
-            source_type="news_publication",
-            evidence_quote="The film had a production budget.",
-            source_reliability="medium",
-            claim_confidence="medium",
-            verification_status="unverified",
-        )
+        BudgetClaim(**data)
 
 
 @pytest.mark.parametrize(
@@ -173,29 +129,32 @@ def test_source_url_must_be_valid():
     [
         ("budget_type", "advertising"),
         ("budget_basis", "estimated"),
-        ("source_type", "excellent"),
-        ("source_reliability", "excellent"),
-        ("claim_confidence", "probably"),
+        ("claim_confidence", "excellent"),
         ("verification_status", "probably_true"),
     ],
 )
 def test_invalid_classification_values_are_rejected(field, value):
-    data = {
-        "imdb_id": "tt1234567",
-        "amount": Decimal("85000000"),
-        "currency": "USD",
-        "budget_type": "production",
-        "budget_basis": "gross",
-        "source_name": "Example Publication",
-        "source_url": "https://example.com/budget",
-        "source_type": "news_publication",
-        "evidence_quote": "The film had a production budget.",
-        "source_reliability": "medium",
-        "claim_confidence": "medium",
-        "verification_status": "unverified",
-    }
-
+    data = valid_budget_claim_data()
     data[field] = value
+
+    with pytest.raises(ValidationError):
+        BudgetClaim(**data)
+
+
+@pytest.mark.parametrize(
+    "invalid_scope",
+    [
+        ["production", "advertising"],
+        ["total"],
+        ["unknown"],
+    ],
+)
+def test_total_scope_rejects_invalid_budget_types(invalid_scope):
+    data = valid_budget_claim_data()
+    data.update({
+        "budget_type": "total",
+        "total_scope": invalid_scope,
+    })
 
     with pytest.raises(ValidationError):
         BudgetClaim(**data)

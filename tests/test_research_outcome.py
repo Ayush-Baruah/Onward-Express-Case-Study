@@ -4,6 +4,7 @@ from pydantic import ValidationError
 
 import pytest
 
+
 # -------------------------
 # Research outcome tests
 # -------------------------
@@ -17,8 +18,9 @@ def test_research_outcome_accepts_not_found():
         notes="No reliable production budget located.",
     )
 
-    assert outcome.status == "not_found"
     assert outcome.imdb_id == "tt1234567"
+    assert outcome.status == "not_found"
+    assert outcome.notes == "No reliable production budget located."
 
 
 def test_research_outcome_accepts_found():
@@ -29,6 +31,7 @@ def test_research_outcome_accepts_found():
     )
 
     assert outcome.status == "found"
+    assert outcome.imdb_id == "tt1234567"
 
 
 def test_research_outcome_rejects_invalid_status():
@@ -47,3 +50,13 @@ def test_research_outcome_rejects_invalid_imdb_id():
             status="not_found",
             searched_at=datetime.now(timezone.utc),
         )
+
+def test_research_outcome_accepts_failed():
+    outcome = ResearchOutcome(
+        imdb_id="tt1234567",
+        status="failed",
+        searched_at=datetime.now(timezone.utc),
+        notes="Research interrupted by an unexpected error.",
+    )
+
+    assert outcome.status == "failed"
