@@ -3,6 +3,7 @@ from pydantic import ValidationError
 
 import pytest
 
+
 # -------------------------
 # Movie tests
 # -------------------------

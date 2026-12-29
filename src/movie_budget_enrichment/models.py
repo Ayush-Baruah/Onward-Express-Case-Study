@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
-from pydantic import BaseModel, HttpUrl, field_validator, model_validator
+from pydantic import  Field, BaseModel, HttpUrl, field_validator, model_validator
 
 import re
 
@@ -10,12 +10,44 @@ import re
 # Shared Types
 # ============================================================
 
+Genre = Literal[
+    "Drama",
+    "Comedy",
+    "Thriller",
+    "Romance",
+    "Action",
+    "Crime",
+    "Horror",
+    "Documentary",
+    "Mystery",
+    "Adventure",
+    "Fantasy",
+    "Sci-Fi",
+    "Family",
+    "Biography",
+    "History",
+    "Music",
+    "War",
+    "Animation",
+    "Musical",
+    "Sport",
+    "Western",
+    "News",
+    "Reality-TV",
+]
+
+
 BudgetType = Literal[
     "production",
     "marketing",
     "distribution",
     "acquisition",
     "total",
+]
+
+FinancialMetric = Literal[
+    "production_budget",
+    "worldwide_gross",
 ]
 
 BudgetBasis = Literal[
@@ -86,6 +118,13 @@ class Movie(BaseModel):
     title: str
     release_year: int
 
+    # Original IMDb classifications
+    genres: list[Genre] = Field(default_factory=list)
+    interests: list[str] = Field(default_factory=list)
+
+    # Derived classification
+    primary_genre: Genre | None = None
+
     @field_validator("imdb_id")
     @classmethod
     def validate_imdb_id(cls, value):
@@ -107,6 +146,27 @@ class Movie(BaseModel):
             raise ValueError("Invalid release year")
         return value
 
+    @field_validator("interests")
+    @classmethod
+    def validate_interests(cls, value):
+        if any(not interest.strip() for interest in value):
+            raise ValueError("Interests cannot contain empty strings")
+        return value
+
+    @model_validator(mode="after")
+    def validate_primary_genre(self):
+
+        if (
+            self.primary_genre is not None
+            and self.primary_genre not in self.genres
+        ):
+            raise ValueError(
+                "Primary genre must also appear in the movie's genres"
+            )
+
+        return self
+
+
 
 # ============================================================
 # Source Model
@@ -115,6 +175,7 @@ class Movie(BaseModel):
 class Source(BaseModel):
     source_id: str
     source_name: str
+    source_author: str
     source_url: HttpUrl
     source_type: SourceType
     source_reliability: ReliabilityLevel = "unknown"
@@ -131,27 +192,31 @@ class Source(BaseModel):
 # Budget Claim Model
 # ============================================================
 
+
 class BudgetClaim(BaseModel):
     claim_id: str
     imdb_id: str
 
+    # Financial information
+    financial_metric: FinancialMetric
     amount: Decimal
     currency: str
 
-    budget_type: BudgetType
-    budget_basis: BudgetBasis
+    # Budget-specific classification
+    budget_type: BudgetType | None = None
+    budget_basis: BudgetBasis | None = None
     total_scope: TotalScope | None = None
 
+    # Confidence and verification
     claim_confidence: ReliabilityLevel
     confidence_score: float
-
     verification_status: VerificationStatus
 
     @field_validator("claim_id")
     @classmethod
     def validate_claim_id(cls, value):
         if not value.strip():
-            raise ValueError("Claim ID cannot be empty")
+            raise ValueError("Claim ID cannot be blank")
         return value
 
     @field_validator("imdb_id")
@@ -164,35 +229,72 @@ class BudgetClaim(BaseModel):
     @field_validator("amount")
     @classmethod
     def validate_amount(cls, value):
-        if value <= 0:
-            raise ValueError("Budget amount must be positive")
+        if not value.is_finite():
+            raise ValueError("Amount must be finite")
+
+        if value < 0:
+            raise ValueError("Amount cannot be negative")
+
         return value
 
     @field_validator("currency")
     @classmethod
     def validate_currency(cls, value):
         if not re.fullmatch(r"[A-Z]{3}", value):
-            raise ValueError(
-                "Currency must be a three-letter uppercase code"
-            )
+            raise ValueError("Currency must be a 3-letter uppercase code")
         return value
 
     @field_validator("confidence_score")
     @classmethod
     def validate_confidence_score(cls, value):
         if not 0 <= value <= 1:
-            raise ValueError(
-                "Confidence score must be between 0 and 1"
-            )
+            raise ValueError("Confidence score must be between 0 and 1")
         return value
 
     @model_validator(mode="after")
-    def validate_total_scope(self):
-        if self.budget_type != "total" and self.total_scope is not None:
-            raise ValueError(
-                "Only total budget claims can define total_scope"
-            )
+    def validate_budget_fields(self):
+
+        if self.financial_metric == "production_budget":
+
+            if self.budget_type is None:
+                raise ValueError(
+                    "Production budget claims require a budget type"
+                )
+
+            if self.budget_basis is None:
+                raise ValueError(
+                    "Production budget claims require a budget basis"
+                )
+
+            if self.budget_type != "total" and self.total_scope is not None:
+                raise ValueError(
+                    "Total scope can only be specified for total budgets"
+                )
+
+            if self.total_scope is not None:
+                if not self.total_scope:
+                    raise ValueError(
+                        "Total scope cannot be an empty list"
+                    )
+
+                if len(self.total_scope) != len(set(self.total_scope)):
+                    raise ValueError(
+                        "Total scope cannot contain duplicates"
+                    )
+
+        elif self.financial_metric == "worldwide_gross":
+
+            if any([
+                self.budget_type is not None,
+                self.budget_basis is not None,
+                self.total_scope is not None,
+            ]):
+                raise ValueError(
+                    "Worldwide gross claims cannot have budget-specific fields"
+                )
+
         return self
+
 
 
 # ============================================================
@@ -219,14 +321,39 @@ class BudgetClaimSource(BaseModel):
 # ============================================================
 
 class ResearchOutcome(BaseModel):
+    attempt_id: str
     imdb_id: str
+    financial_metric: FinancialMetric
     status: ResearchStatus
     searched_at: datetime
     notes: str | None = None
+
+    @field_validator("attempt_id")
+    @classmethod
+    def validate_attempt_id(cls, value):
+        if not value.strip():
+            raise ValueError("Attempt ID cannot be blank")
+        return value
 
     @field_validator("imdb_id")
     @classmethod
     def validate_imdb_id(cls, value):
         if not re.fullmatch(r"tt\d{7,10}", value):
             raise ValueError("Invalid IMDb ID")
+        return value
+
+    @field_validator("searched_at")
+    @classmethod
+    def validate_searched_at(cls, value):
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError(
+                "Searched timestamp must be timezone-aware"
+            )
+        return value
+
+    @field_validator("notes")
+    @classmethod
+    def validate_notes(cls, value):
+        if value is not None and not value.strip():
+            raise ValueError("Notes cannot be blank")
         return value
