@@ -3,7 +3,8 @@ library(openintro)
 
 
 
-file = "~/Projects/imdb_movies_1920_2026.csv"
+file = "/data/input/imdb_movies_1920_2026.csv"
+
 
 movies = read_csv(file)
 
@@ -1018,3 +1019,10 @@ candidate_population %>%
 
 candidate_population %>%
   count(primary_genre, sort = TRUE)
+
+
+##########################################
+
+
+source("analysis/create_exa_pilot_sample.R")
+readr::read_csv("data/input/exa_pilot_movies_2016.csv")
