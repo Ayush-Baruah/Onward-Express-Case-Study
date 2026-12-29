@@ -385,8 +385,8 @@ def main() -> None:
     load_dotenv()
     parser = argparse.ArgumentParser(description="Run the Exa 2016 movie pilot.")
     parser.add_argument("--input", type=Path,
-                        default=Path("data/exa_pilot_movies_2016.csv"))
-    parser.add_argument("--output", type=Path, default=Path("data/exa_pilot"))
+                        default=Path("data/input/exa_pilot_movies_2016.csv"))
+    parser.add_argument("--output", type=Path, default=Path("data/output/exa_pilot"))
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
