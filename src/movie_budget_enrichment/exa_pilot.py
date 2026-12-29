@@ -1,0 +1,410 @@
+"""Auditable Exa Search API pilot for movie financial research."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import re
+import uuid
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, Literal
+from urllib.parse import urlsplit, urlunsplit
+
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
+
+from movie_budget_enrichment.models import Movie
+
+
+# Exa object output schemas allow at most 10 total properties.
+# One top-level property + nine properties on each observation = 10.
+EXA_OUTPUT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "observations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "financial_metric": {
+                        "type": "string",
+                        "enum": ["production_budget", "worldwide_gross"],
+                    },
+                    "amount": {"type": "number"},
+                    "currency": {"type": "string"},
+                    "budget_type": {
+                        "type": "string",
+                        "enum": ["production", "total"],
+                        "nullable": True,
+                    },
+                    "budget_basis": {
+                        "type": "string",
+                        "enum": ["gross", "net", "unspecified"],
+                        "nullable": True,
+                    },
+                    "total_scope": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "production", "marketing",
+                                "distribution", "acquisition",
+                            ],
+                        },
+                        "nullable": True,
+                    },
+                    "source_name": {"type": "string"},
+                    "source_url": {"type": "string"},
+                    "evidence_quote": {"type": "string"},
+                },
+                "required": [
+                    "financial_metric", "amount", "currency", "budget_type",
+                    "budget_basis", "total_scope", "source_name", "source_url",
+                    "evidence_quote",
+                ],
+            },
+        }
+    },
+    "required": ["observations"],
+}
+
+SYSTEM_PROMPT = """
+Research BOTH the production budget and worldwide box-office gross for the
+specified film.
+
+Return only figures explicitly reported by sources. Never estimate, infer,
+calculate, or invent a figure. Each observation must represent ONE figure
+reported by ONE source. Never merge sources, average values, reconcile
+disagreements, or select a definitive figure. Preserve conflicting figures
+as separate observations.
+
+Every observation must include the exact URL of the page supporting that
+figure and a short, exact quotation from that same page that directly supports
+the amount and what it represents.
+
+Do not confuse worldwide gross with domestic or US/Canada gross, opening
+weekend, rentals, streaming revenue, or franchise revenue.
+
+For production_budget, include production spending only. Exclude marketing,
+distribution, acquisition, and ambiguous all-in costs. Use budget_type
+"production" for production-only budgets. Use "total" only when the source
+explicitly identifies a combined total and its included categories; list those
+categories in total_scope. Exclude ambiguous totals. Set budget_basis to
+"gross", "net", or "unspecified"; use "unspecified" if the source does not
+establish the basis.
+
+Preserve the reported currency; never convert it. Use a three-letter ISO
+currency code. For worldwide_gross, budget_type, budget_basis, and
+total_scope must all be null.
+
+If no defensible figure is found for a metric, return no observation for that
+metric. Never use zero to mean missing. Failure to find a result is not proof
+that no figure exists. Prefer official sources and reputable film-industry
+trade publications, but retain other credible sources that directly report
+the figure. Do not invent authors or publication dates.
+""".strip()
+
+
+class FinancialObservation(BaseModel):
+    financial_metric: Literal["production_budget", "worldwide_gross"]
+    amount: Decimal = Field(ge=0)
+    currency: str
+    budget_type: Literal["production", "total"] | None = None
+    budget_basis: Literal["gross", "net", "unspecified"] | None = None
+    total_scope: list[
+        Literal["production", "marketing", "distribution", "acquisition"]
+    ] | None = None
+    source_name: str
+    source_url: HttpUrl
+    evidence_quote: str
+
+    @field_validator("currency")
+    @classmethod
+    def validate_currency(cls, value: str) -> str:
+        if not re.fullmatch(r"[A-Z]{3}", value):
+            raise ValueError("Currency must be a three-letter uppercase code")
+        return value
+
+    @field_validator("source_name", "evidence_quote")
+    @classmethod
+    def validate_nonempty(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Field cannot be blank")
+        return value.strip()
+
+    @model_validator(mode="after")
+    def validate_metric_fields(self) -> "FinancialObservation":
+        budget_fields = (self.budget_type, self.budget_basis, self.total_scope)
+        if self.financial_metric == "production_budget":
+            if self.budget_type is None or self.budget_basis is None:
+                raise ValueError("Production budgets require type and basis")
+            if self.budget_type == "total" and not self.total_scope:
+                raise ValueError("A total budget must identify its scope")
+            if self.budget_type == "production" and self.total_scope is not None:
+                raise ValueError("Production-only budgets cannot have total_scope")
+        elif any(value is not None for value in budget_fields):
+            raise ValueError("Worldwide gross cannot have budget-specific fields")
+        return self
+
+
+class ExaResearchError(RuntimeError):
+    """Exa did not return usable, source-attributable structured output."""
+
+
+def _normalise_url(url: str) -> str:
+    parts = urlsplit(str(url))
+    host = (parts.hostname or "").lower()
+    if host.startswith("www."):
+        host = host[4:]
+    port = f":{parts.port}" if parts.port else ""
+    path = parts.path.rstrip("/") or "/"
+    return urlunsplit((parts.scheme.lower(), host + port, path, parts.query, ""))
+
+
+def _jsonable(value: Any) -> Any:
+    if hasattr(value, "model_dump"):
+        return value.model_dump(mode="json")
+    if hasattr(value, "dict"):
+        return value.dict()
+    return json.loads(json.dumps(value, default=str))
+
+
+def _structured_content(response: Any) -> dict[str, Any]:
+    output = getattr(response, "output", None)
+    content = getattr(output, "content", None) if output is not None else None
+    if isinstance(content, str):
+        try:
+            content = json.loads(content)
+        except json.JSONDecodeError as exc:
+            raise ExaResearchError("Exa output was not valid JSON") from exc
+    if not isinstance(content, dict) or not isinstance(content.get("observations"), list):
+        raise ExaResearchError("Exa returned no valid observations array")
+    return content
+
+
+def _retrieved_results(response: Any) -> dict[str, Any]:
+    found = {}
+    for item in getattr(response, "results", None) or []:
+        url = getattr(item, "url", None)
+        if url:
+            found[_normalise_url(url)] = item
+    return found
+
+
+def _quote_match(quote: str, result: Any) -> bool | None:
+    highlights = getattr(result, "highlights", None)
+    if not highlights:
+        return None
+    text = highlights if isinstance(highlights, str) else " ".join(map(str, highlights))
+    normalise = lambda value: " ".join(value.casefold().split())
+    return normalise(quote) in normalise(text)
+
+
+def research_movie(exa_client: Any, movie: Movie) -> dict[str, Any]:
+    """Make exactly one deep Search API request for both financial metrics."""
+    query = (
+        f"Documented production budget and worldwide box-office gross for "
+        f"{movie.title} ({movie.release_year}), IMDb ID {movie.imdb_id}. "
+        "Find separate source-reported figures and direct supporting quotes."
+    )
+    response = exa_client.search(
+        query=query,
+        type="deep",
+        system_prompt=SYSTEM_PROMPT,
+        output_schema=EXA_OUTPUT_SCHEMA,
+        contents={"highlights": True},
+    )
+
+    content = _structured_content(response)
+    retrieved = _retrieved_results(response)
+    observations = []
+    warnings = []
+
+    for index, raw in enumerate(content["observations"]):
+        observation = FinancialObservation.model_validate(raw)
+        source_key = _normalise_url(str(observation.source_url))
+        if source_key not in retrieved:
+            raise ExaResearchError(
+                f"Observation {index} cites a URL absent from Exa's results: "
+                f"{observation.source_url}"
+            )
+
+        source_result = retrieved[source_key]
+        quote_found = _quote_match(observation.evidence_quote, source_result)
+        if quote_found is False:
+            warnings.append(
+                f"Observation {index}: quote not found in returned highlights; "
+                "manually inspect the source page."
+            )
+
+        observations.append({
+            **observation.model_dump(mode="json"),
+            "source_author": getattr(source_result, "author", None),
+            "retrieved_title": getattr(source_result, "title", None),
+            "quote_found_in_highlights": quote_found,
+        })
+
+    return {
+        "status": "completed",
+        "metrics_with_observations": sorted({
+            item["financial_metric"] for item in observations
+        }),
+        "observations": observations,
+        "validation_warnings": warnings,
+        "raw_response": _jsonable(response),
+    }
+
+
+def load_pilot_movies(csv_path: Path) -> list[Movie]:
+    """Load movie metadata exported by the R pilot-selection script."""
+    def parse_array(value: str | None) -> list[str]:
+        if not value or not value.strip():
+            return []
+        parsed = json.loads(value)
+        if not isinstance(parsed, list):
+            raise ValueError("genres/interests must be JSON arrays")
+        return parsed
+
+    movies = []
+    seen_ids = set()
+    with csv_path.open("r", encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file)
+        required = {"imdb_id", "title", "release_year"}
+        missing = required - set(reader.fieldnames or [])
+        if missing:
+            raise ValueError(f"Pilot CSV missing columns: {sorted(missing)}")
+
+        for row in reader:
+            imdb_id = row["imdb_id"].strip()
+            if imdb_id in seen_ids:
+                raise ValueError(f"Duplicate IMDb ID: {imdb_id}")
+            seen_ids.add(imdb_id)
+            movies.append(Movie.model_validate({
+                "imdb_id": imdb_id,
+                "title": row["title"].strip(),
+                "release_year": int(row["release_year"]),
+                "genres": parse_array(row.get("genres")),
+                "interests": parse_array(row.get("interests")),
+                "primary_genre": row.get("primary_genre") or None,
+            }))
+    return movies
+
+
+def _write_json(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(value, indent=2, ensure_ascii=False, default=str) + "\n",
+        encoding="utf-8",
+    )
+
+
+def run_pilot(
+    exa_client: Any,
+    movies: list[Movie],
+    output_dir: Path,
+    *,
+    overwrite: bool = False,
+) -> dict[str, int]:
+    """Run sequentially; retain raw responses and resumable per-movie results."""
+    raw_dir, result_dir = output_dir / "raw", output_dir / "results"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    result_dir.mkdir(parents=True, exist_ok=True)
+    completed = failed = skipped = 0
+
+    for movie in movies:
+        result_path = result_dir / f"{movie.imdb_id}.json"
+        raw_path = raw_dir / f"{movie.imdb_id}.json"
+        if result_path.exists() and not overwrite:
+            old = json.loads(result_path.read_text(encoding="utf-8"))
+            if old.get("status") == "completed":
+                skipped += 1
+                continue
+
+        attempt_id = str(uuid.uuid4())
+        searched_at = datetime.now(timezone.utc).isoformat()
+        try:
+            result = research_movie(exa_client, movie)
+            _write_json(raw_path, result.pop("raw_response"))
+            record = {
+                "attempt_id": attempt_id,
+                "imdb_id": movie.imdb_id,
+                "title": movie.title,
+                "release_year": movie.release_year,
+                "searched_at": searched_at,
+                **result,
+                "raw_response_file": str(raw_path),
+            }
+            completed += 1
+        except Exception as exc:
+            record = {
+                "attempt_id": attempt_id,
+                "imdb_id": movie.imdb_id,
+                "title": movie.title,
+                "release_year": movie.release_year,
+                "searched_at": searched_at,
+                "status": "failed",
+                "error_type": type(exc).__name__,
+                "error": str(exc),
+            }
+            failed += 1
+        _write_json(result_path, record)
+
+    # Rebuild rather than append, so reruns cannot duplicate JSONL rows.
+    with (output_dir / "observations.jsonl").open("w", encoding="utf-8") as file:
+        for path in sorted(result_dir.glob("*.json")):
+            record = json.loads(path.read_text(encoding="utf-8"))
+            for observation in record.get("observations", []):
+                row = {
+                    "attempt_id": record["attempt_id"],
+                    "imdb_id": record["imdb_id"],
+                    "title": record["title"],
+                    "release_year": record["release_year"],
+                    **observation,
+                }
+                file.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+
+    summary = {
+        "movies_submitted": len(movies),
+        "completed": completed,
+        "failed": failed,
+        "skipped_existing": skipped,
+        "observations": sum(
+            len(json.loads(p.read_text(encoding="utf-8")).get("observations", []))
+            for p in result_dir.glob("*.json")
+        ),
+    }
+    _write_json(output_dir / "summary.json", summary)
+    return summary
+
+
+def main() -> None:
+    load_dotenv()
+    parser = argparse.ArgumentParser(description="Run the Exa 2016 movie pilot.")
+    parser.add_argument("--input", type=Path,
+                        default=Path("data/exa_pilot_movies_2016.csv"))
+    parser.add_argument("--output", type=Path, default=Path("data/exa_pilot"))
+    parser.add_argument("--overwrite", action="store_true")
+    args = parser.parse_args()
+
+    api_key = os.getenv("EXA_KEY") or os.getenv("EXA_API_KEY")
+    if not api_key:
+        raise SystemExit("Set EXA_KEY or EXA_API_KEY in your environment/.env")
+
+    movies = load_pilot_movies(args.input)
+    if not movies:
+        raise SystemExit("Pilot CSV contains no movies.")
+    if len(movies) > 10:
+        raise SystemExit(f"Pilot accepts at most 10 movies, got {len(movies)}.")
+
+    from exa_py import Exa
+    summary = run_pilot(Exa(api_key=api_key), movies, args.output,
+                        overwrite=args.overwrite)
+    print(json.dumps(summary, indent=2))
+
+
+if __name__ == "__main__":
+    main()
