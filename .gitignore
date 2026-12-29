@@ -241,3 +241,4 @@ __marimo__/
 # Local datasets and generated enrichment results
 data/input/*
 data/output/*
+.Rproj.user
