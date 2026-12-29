@@ -154,6 +154,10 @@ class FinancialObservation(BaseModel):
 class ExaResearchError(RuntimeError):
     """Exa did not return usable, source-attributable structured output."""
 
+    def __init__(self, message: str, raw_response: Any = None):
+        super().__init__(message)
+        self.raw_response = raw_response
+
 
 def _normalise_url(url: str) -> str:
     parts = urlsplit(str(url))
@@ -219,44 +223,48 @@ def research_movie(exa_client: Any, movie: Movie) -> dict[str, Any]:
         contents={"highlights": True},
     )
 
-    content = _structured_content(response)
-    retrieved = _retrieved_results(response)
-    observations = []
-    warnings = []
+    raw_response = _jsonable(response)
+    try:
+        content = _structured_content(response)
+        retrieved = _retrieved_results(response)
+        observations = []
+        warnings = []
 
-    for index, raw in enumerate(content["observations"]):
-        observation = FinancialObservation.model_validate(raw)
-        source_key = _normalise_url(str(observation.source_url))
-        if source_key not in retrieved:
-            raise ExaResearchError(
-                f"Observation {index} cites a URL absent from Exa's results: "
-                f"{observation.source_url}"
-            )
+        for index, raw in enumerate(content["observations"]):
+            observation = FinancialObservation.model_validate(raw)
+            source_key = _normalise_url(str(observation.source_url))
+            if source_key not in retrieved:
+                raise ExaResearchError(
+                    f"Observation {index} cites a URL absent from Exa's results: "
+                    f"{observation.source_url}"
+                )
 
-        source_result = retrieved[source_key]
-        quote_found = _quote_match(observation.evidence_quote, source_result)
-        if quote_found is False:
-            warnings.append(
-                f"Observation {index}: quote not found in returned highlights; "
-                "manually inspect the source page."
-            )
+            source_result = retrieved[source_key]
+            quote_found = _quote_match(observation.evidence_quote, source_result)
+            if quote_found is False:
+                warnings.append(
+                    f"Observation {index}: quote not found in returned highlights; "
+                    "manually inspect the source page."
+                )
 
-        observations.append({
-            **observation.model_dump(mode="json"),
-            "source_author": getattr(source_result, "author", None),
-            "retrieved_title": getattr(source_result, "title", None),
-            "quote_found_in_highlights": quote_found,
-        })
+            observations.append({
+                **observation.model_dump(mode="json"),
+                "source_author": getattr(source_result, "author", None),
+                "retrieved_title": getattr(source_result, "title", None),
+                "quote_found_in_highlights": quote_found,
+            })
 
-    return {
-        "status": "completed",
-        "metrics_with_observations": sorted({
-            item["financial_metric"] for item in observations
-        }),
-        "observations": observations,
-        "validation_warnings": warnings,
-        "raw_response": _jsonable(response),
-    }
+        return {
+            "status": "completed",
+            "metrics_with_observations": sorted({
+                item["financial_metric"] for item in observations
+            }),
+            "observations": observations,
+            "validation_warnings": warnings,
+            "raw_response": raw_response,
+        }
+    except Exception as exc:
+        raise ExaResearchError(str(exc), raw_response=raw_response) from exc
 
 
 def load_pilot_movies(csv_path: Path) -> list[Movie]:
@@ -340,6 +348,9 @@ def run_pilot(
             }
             completed += 1
         except Exception as exc:
+            raw_response = getattr(exc, "raw_response", None)
+            if raw_response is not None:
+                _write_json(raw_path, raw_response)
             record = {
                 "attempt_id": attempt_id,
                 "imdb_id": movie.imdb_id,
@@ -350,6 +361,8 @@ def run_pilot(
                 "error_type": type(exc).__name__,
                 "error": str(exc),
             }
+            if raw_response is not None:
+                record["raw_response_file"] = str(raw_path)
             failed += 1
         _write_json(result_path, record)
 
