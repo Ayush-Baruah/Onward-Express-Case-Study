@@ -244,31 +244,58 @@ def research_movie(
         retrieved = _retrieved_results(response)
         observations = []
         warnings = []
+        validation_errors = []
+        valid_metrics = {"production_budget", "worldwide_gross"}
+
         for index, raw in enumerate(content["observations"]):
-            observation = FinancialObservation.model_validate(raw)
-            if observation.financial_metric not in metrics:
-                raise ExaResearchError(
-                    f"Exa returned unrequested metric: {observation.financial_metric}"
+            raw_metric = (
+                raw.get("financial_metric")
+                if isinstance(raw, dict)
+                else None
+            )
+            try:
+                observation = FinancialObservation.model_validate(raw)
+                if observation.financial_metric not in metrics:
+                    raise ValueError(
+                        f"Exa returned unrequested metric: "
+                        f"{observation.financial_metric}"
+                    )
+
+                source_key = _normalise_url(str(observation.source_url))
+                if source_key not in retrieved:
+                    raise ValueError(
+                        f"Observation {index} cites a URL absent from Exa's results: "
+                        f"{observation.source_url}"
+                    )
+
+                source_result = retrieved[source_key]
+                quote_found = _quote_match(
+                    observation.evidence_quote,
+                    source_result,
                 )
-            source_key = _normalise_url(str(observation.source_url))
-            if source_key not in retrieved:
-                raise ExaResearchError(
-                    f"Observation {index} cites a URL absent from Exa's results: "
-                    f"{observation.source_url}"
-                )
-            source_result = retrieved[source_key]
-            quote_found = _quote_match(observation.evidence_quote, source_result)
-            if quote_found is False:
-                warnings.append(
-                    f"Observation {index}: quote not found in returned highlights; "
-                    "manually inspect the source page."
-                )
-            observations.append({
-                **observation.model_dump(mode="json"),
-                "source_author": getattr(source_result, "author", None),
-                "retrieved_title": getattr(source_result, "title", None),
-                "quote_found_in_highlights": quote_found,
-            })
+                if quote_found is False:
+                    warnings.append(
+                        f"Observation {index}: quote not found in returned highlights; "
+                        "manually inspect the source page."
+                    )
+
+                observations.append({
+                    **observation.model_dump(mode="json"),
+                    "source_author": getattr(source_result, "author", None),
+                    "retrieved_title": getattr(source_result, "title", None),
+                    "quote_found_in_highlights": quote_found,
+                })
+            except Exception as exc:
+                validation_errors.append({
+                    "observation_index": index,
+                    "financial_metric": (
+                        raw_metric if raw_metric in valid_metrics else None
+                    ),
+                    "error_type": type(exc).__name__,
+                    "error": str(exc),
+                    "raw_observation": raw,
+                })
+
         return {
             "status": "completed",
             "metrics_with_observations": sorted({
@@ -276,6 +303,7 @@ def research_movie(
             }),
             "observations": observations,
             "validation_warnings": warnings,
+            "validation_errors": validation_errors,
             "raw_response": raw_response,
         }
     except Exception as exc:
@@ -412,10 +440,22 @@ def run_pilot(
             result = research_movie(exa_client, movie, metrics_to_research)
             _write_json(raw_path, result.pop("raw_response"))
             found_now = set(result["metrics_with_observations"])
+            validation_errors = result.get("validation_errors", [])
+            has_unattributed_errors = any(
+                error.get("financial_metric") not in metrics_to_research
+                for error in validation_errors
+            )
+            invalid_metrics = {
+                error.get("financial_metric")
+                for error in validation_errors
+                if error.get("financial_metric") in metrics_to_research
+            }
             metric_outcomes = []
             for metric in metrics_to_research:
                 if metric in found_now:
                     status = "found"
+                elif metric in invalid_metrics or has_unattributed_errors:
+                    status = "invalid_output"
                 elif not_found_counts[metric] + 1 >= not_found_threshold:
                     status = "consistently_not_found"
                 else:
