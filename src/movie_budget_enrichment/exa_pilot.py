@@ -72,41 +72,104 @@ EXA_OUTPUT_SCHEMA = {
     "required": ["observations"],
 }
 
+
 SYSTEM_PROMPT = """
-Research BOTH the production budget and worldwide box-office gross for the
-specified film.
+Research only the financial metrics explicitly requested in the search
+query for the specified film. Do not research or return unrequested metrics.
 
 Return only figures explicitly reported by sources. Never estimate, infer,
-calculate, or invent a figure. Each observation must represent ONE figure
-reported by ONE source. Never merge sources, average values, reconcile
-disagreements, or select a definitive figure. Preserve conflicting figures
-as separate observations.
+calculate, or invent a figure.
 
-Every observation must include the exact URL of the page supporting that
-figure and a short, exact quotation from that same page that directly supports
-the amount and what it represents.
+Each observation must represent exactly ONE figure reported by ONE source.
+Never merge sources, average values, reconcile disagreements, or select a
+definitive figure. Preserve conflicting figures as separate observations.
 
-Do not confuse worldwide gross with domestic or US/Canada gross, opening
-weekend, rentals, streaming revenue, or franchise revenue.
+OBSERVATION STRUCTURE:
 
-For production_budget, include production spending only. Exclude marketing,
-distribution, acquisition, and ambiguous all-in costs. Use budget_type
-"production" for production-only budgets. Use "total" only when the source
-explicitly identifies a combined total and its included categories; list those
-categories in total_scope. Exclude ambiguous totals. Set budget_basis to
-"gross", "net", or "unspecified"; use "unspecified" if the source does not
-establish the basis.
+Every observation must include:
+- financial_metric: The requested metric being reported.
+- amount: The exact reported numerical amount.
+- currency: The original reported currency as a three-letter ISO currency code.
+- source_name: The name of the source reporting the figure.
+- source_url: The exact URL of the page supporting the figure.
+- evidence_quote: A short, exact quotation from that same page directly
+  supporting both the amount and what the amount represents.
 
-Preserve the reported currency; never convert it. Use a three-letter ISO
-currency code. For worldwide_gross, budget_type, budget_basis, and
-total_scope must all be null.
+Only include additional fields explicitly permitted by the rules for
+the relevant financial metric. Do not apply fields from one metric
+to another.
 
-If no defensible figure is found for a metric, return no observation for that
-metric. Never use zero to mean missing. Failure to find a result is not proof
-that no figure exists. Prefer official sources and reputable film-industry
-trade publications, but retain other credible sources that directly report
-the figure. Do not invent authors or publication dates.
+METRIC-SPECIFIC OUTPUT RULES:
+
+1. production_budget
+
+Return only production spending. Exclude marketing, distribution,
+acquisition, and ambiguous all-in costs.
+
+Production-budget observations must include budget_type and budget_basis.
+
+For a production-only budget:
+- Set budget_type to "production".
+- Set budget_basis to "gross", "net", or "unspecified".
+- Set total_scope to null. Do not populate this field for production-only budgets.
+
+Use budget_type "total" only when the source explicitly reports a combined
+budget and identifies the categories included in that total.
+For such observations:
+- Set budget_basis to "gross", "net", or "unspecified".
+- Include total_scope with the explicitly reported categories.
+- Do not infer or assume included categories.
+
+If the source does not establish whether the budget is gross or net,
+use "unspecified". Exclude ambiguous totals rather than guessing what
+they represent.
+
+2. worldwide_gross
+
+For worldwide_gross observations:
+- Set budget_type to null.
+- Set budget_basis to null.
+- Set total_scope to null.
+
+These fields are not applicable to worldwide gross. They must always
+be null and must never contain budget classifications or scope values.
+Return worldwide theatrical box-office gross only.
+
+The figure must represent the film's worldwide theatrical box-office
+earnings. Do not confuse it with:
+- Domestic or US/Canada box-office gross.
+- Opening weekend gross.
+- International-only box-office gross.
+- Box-office rentals or distributor rentals.
+- Streaming, television, or other distribution revenue.
+- Franchise-wide or combined-film revenue.
+
+
+If a source reports a worldwide gross but does not provide enough
+evidence to establish that it is worldwide theatrical box-office gross,
+do not return it as a worldwide_gross observation.
+
+SOURCE AND EVIDENCE RULES:
+
+Prefer official sources and reputable film-industry trade publications.
+Retain other credible sources that directly report the figure.
+
+Preserve the reported currency; never convert it.
+
+Do not invent authors, publication dates, URLs, quotations, or source details.
+The evidence quotation must come from the exact URL supplied and must
+directly support the reported figure.
+
+If no defensible figure is found for a requested metric, return no
+observation for that metric. Never use zero to mean missing.
+
+Failure to find a result is not proof that no figure exists. Do not
+manufacture an observation to fill a requested metric.
+
+Preserve genuinely different financial claims as separate observations,
+even when they concern the same film and metric.
 """.strip()
+
 
 
 class FinancialObservation(BaseModel):
@@ -135,20 +198,32 @@ class FinancialObservation(BaseModel):
         if not value.strip():
             raise ValueError("Field cannot be blank")
         return value.strip()
-
+    
     @model_validator(mode="after")
     def validate_metric_fields(self) -> "FinancialObservation":
-        budget_fields = (self.budget_type, self.budget_basis, self.total_scope)
         if self.financial_metric == "production_budget":
-            if self.budget_type is None or self.budget_basis is None:
-                raise ValueError("Production budgets require type and basis")
+            if self.budget_type is None:
+                raise ValueError(
+                    "Production budgets require a budget type"
+                )
+
+            if self.budget_basis is None:
+                raise ValueError(
+                    "Production budgets require a budget basis"
+                )
+
+            if self.budget_type == "production" and self.total_scope:
+                raise ValueError(
+                    "Production-only budgets cannot have total_scope"
+                )
+
             if self.budget_type == "total" and not self.total_scope:
-                raise ValueError("A total budget must identify its scope")
-            if self.budget_type == "production" and self.total_scope is not None:
-                raise ValueError("Production-only budgets cannot have total_scope")
-        elif any(value is not None for value in budget_fields):
-            raise ValueError("Worldwide gross cannot have budget-specific fields")
+                raise ValueError(
+                    "Total budgets must identify their scope"
+                )
+
         return self
+
 
 
 class ExaResearchError(RuntimeError):
@@ -208,12 +283,27 @@ def _quote_match(quote: str, result: Any) -> bool | None:
     return normalise(quote) in normalise(text)
 
 
-def research_movie(exa_client: Any, movie: Movie) -> dict[str, Any]:
-    """Make exactly one deep Search API request for both financial metrics."""
+def research_movie(
+    exa_client: Any,
+    movie: Movie,
+    metrics: list[str] | None = None,
+) -> dict[str, Any]:
+    """Make one deep Search API request for the requested financial metrics."""
+    valid_metrics = {"production_budget", "worldwide_gross"}
+    metrics = list(metrics or sorted(valid_metrics))
+    if not metrics or any(metric not in valid_metrics for metric in metrics):
+        raise ValueError(f"metrics must contain values from {sorted(valid_metrics)}")
+
+    descriptions = {
+        "production_budget": "production budget",
+        "worldwide_gross": "worldwide box-office gross",
+    }
+    targets = " and ".join(descriptions[metric] for metric in metrics)
     query = (
-        f"Documented production budget and worldwide box-office gross for "
-        f"{movie.title} ({movie.release_year}), IMDb ID {movie.imdb_id}. "
-        "Find separate source-reported figures and direct supporting quotes."
+        f"Find the documented {targets} for {movie.title} "
+        f"({movie.release_year}), IMDb ID {movie.imdb_id}. "
+        "Search only for these requested financial metrics. "
+        "Return separate source-reported figures and direct supporting quotes."
     )
     response = exa_client.search(
         query=query,
@@ -229,30 +319,59 @@ def research_movie(exa_client: Any, movie: Movie) -> dict[str, Any]:
         retrieved = _retrieved_results(response)
         observations = []
         warnings = []
+        validation_errors = []
+        valid_metrics = {"production_budget", "worldwide_gross"}
 
         for index, raw in enumerate(content["observations"]):
-            observation = FinancialObservation.model_validate(raw)
-            source_key = _normalise_url(str(observation.source_url))
-            if source_key not in retrieved:
-                raise ExaResearchError(
-                    f"Observation {index} cites a URL absent from Exa's results: "
-                    f"{observation.source_url}"
-                )
+            raw_metric = (
+                raw.get("financial_metric")
+                if isinstance(raw, dict)
+                else None
+            )
+            try:
+                observation = FinancialObservation.model_validate(raw)
+                if observation.financial_metric not in metrics:
+                    raise ValueError(
+                        f"Exa returned unrequested metric: "
+                        f"{observation.financial_metric}"
+                    )
 
-            source_result = retrieved[source_key]
-            quote_found = _quote_match(observation.evidence_quote, source_result)
-            if quote_found is False:
-                warnings.append(
-                    f"Observation {index}: quote not found in returned highlights; "
-                    "manually inspect the source page."
-                )
+                source_key = _normalise_url(str(observation.source_url))
+                if source_key not in retrieved:
+                    raise ValueError(
+                        f"Observation {index} cites a URL absent from Exa's results: "
+                        f"{observation.source_url}"
+                    )
 
-            observations.append({
-                **observation.model_dump(mode="json"),
-                "source_author": getattr(source_result, "author", None),
-                "retrieved_title": getattr(source_result, "title", None),
-                "quote_found_in_highlights": quote_found,
-            })
+                source_result = retrieved[source_key]
+                quote_found = _quote_match(
+                    observation.evidence_quote,
+                    source_result,
+                )
+                if quote_found is False:
+                    warnings.append(
+                        f"Observation {index}: quote not found in returned highlights; "
+                        "manually inspect the source page."
+                    )
+
+                observations.append({
+                    **observation.model_dump(mode="json"),
+                    "source_author": getattr(source_result, "author", None),
+                    "retrieved_title": getattr(source_result, "title", None),
+                    "quote_found_in_highlights": quote_found,
+                })
+            except Exception as exc:
+                validation_errors.append({
+                    "observation_index": index,
+                    "financial_metric": (
+                        raw_metric
+                        if isinstance(raw_metric, str) and raw_metric in valid_metrics
+                        else None
+                    ),
+                    "error_type": type(exc).__name__,
+                    "error": str(exc),
+                    "raw_observation": raw,
+                })
 
         return {
             "status": "completed",
@@ -261,9 +380,12 @@ def research_movie(exa_client: Any, movie: Movie) -> dict[str, Any]:
             }),
             "observations": observations,
             "validation_warnings": warnings,
+            "validation_errors": validation_errors,
             "raw_response": raw_response,
         }
     except Exception as exc:
+        if isinstance(exc, ExaResearchError):
+            raise
         raise ExaResearchError(str(exc), raw_response=raw_response) from exc
 
 
@@ -310,33 +432,115 @@ def _write_json(path: Path, value: Any) -> None:
     )
 
 
+
 def run_pilot(
-    exa_client: Any,
+    exa_client,
     movies: list[Movie],
     output_dir: Path,
     *,
     overwrite: bool = False,
 ) -> dict[str, int]:
-    """Run sequentially; retain raw responses and resumable per-movie results."""
-    raw_dir, result_dir = output_dir / "raw", output_dir / "results"
-    raw_dir.mkdir(parents=True, exist_ok=True)
-    result_dir.mkdir(parents=True, exist_ok=True)
+    """Run metric-aware research attempts and preserve every attempt."""
+    output_dir.mkdir(parents=True, exist_ok=True)
     completed = failed = skipped = 0
+    all_metrics = ["production_budget", "worldwide_gross"]
+    not_found_threshold = 3
 
     for movie in movies:
-        result_path = result_dir / f"{movie.imdb_id}.json"
-        raw_path = raw_dir / f"{movie.imdb_id}.json"
-        if result_path.exists() and not overwrite:
-            old = json.loads(result_path.read_text(encoding="utf-8"))
-            if old.get("status") == "completed":
-                skipped += 1
-                continue
+        movie_dir = output_dir / movie.imdb_id
+        movie_dir.mkdir(parents=True, exist_ok=True)
+        existing_attempts = sorted(
+            path for path in movie_dir.glob("attempt_*")
+            if path.is_dir() and path.name.removeprefix("attempt_").isdigit()
+        )
+        attempt_numbers = [
+            int(path.name.removeprefix("attempt_")) for path in existing_attempts
+        ]
+        next_attempt_number = max(attempt_numbers, default=0) + 1
 
+        records = []
+        for attempt_dir in existing_attempts:
+            outcome_path = attempt_dir / "results" / "outcome.json"
+            if outcome_path.exists():
+                records.append(json.loads(outcome_path.read_text(encoding="utf-8")))
+        records.sort(key=lambda record: record.get("searched_at", ""))
+
+        found_metrics = set()
+        not_found_counts = {metric: 0 for metric in all_metrics}
+        for record in records:
+            outcomes = record.get("metric_outcomes", [])
+            found_in_attempt = {
+                outcome.get("financial_metric")
+                for outcome in outcomes
+                if outcome.get("status") == "found"
+            }
+            for outcome in outcomes:
+                metric = outcome.get("financial_metric")
+                status = outcome.get("status")
+                if metric not in not_found_counts:
+                    continue
+                if status == "found":
+                    found_metrics.add(metric)
+                elif status == "not_found":
+                    # A mixed initial search that found another metric is
+                    # discovery, not a dedicated unsuccessful retry for this
+                    # remaining metric. Start its retry threshold on the
+                    # subsequent metric-specific searches.
+                    if not found_in_attempt:
+                        not_found_counts[metric] += 1
+                elif status == "consistently_not_found":
+                    not_found_counts[metric] = not_found_threshold
+
+        if overwrite:
+            metrics_to_research = list(all_metrics)
+        else:
+            metrics_to_research = [
+                metric for metric in all_metrics
+                if metric not in found_metrics
+                and not_found_counts[metric] < not_found_threshold
+            ]
+        if not metrics_to_research:
+            skipped += 1
+            continue
+
+        attempt_dir = movie_dir / f"attempt_{next_attempt_number:03d}"
+        raw_dir = attempt_dir / "raw"
+        result_dir = attempt_dir / "results"
+        raw_dir.mkdir(parents=True)
+        result_dir.mkdir(parents=True)
+        raw_path = raw_dir / "exa_response.json"
+        result_path = result_dir / "outcome.json"
         attempt_id = str(uuid.uuid4())
         searched_at = datetime.now(timezone.utc).isoformat()
+
         try:
-            result = research_movie(exa_client, movie)
+            result = research_movie(exa_client, movie, metrics_to_research)
             _write_json(raw_path, result.pop("raw_response"))
+            found_now = set(result["metrics_with_observations"])
+            validation_errors = result.get("validation_errors", [])
+            has_unattributed_errors = any(
+                error.get("financial_metric") not in metrics_to_research
+                for error in validation_errors
+            )
+            invalid_metrics = {
+                error.get("financial_metric")
+                for error in validation_errors
+                if error.get("financial_metric") in metrics_to_research
+            }
+            metric_outcomes = []
+            for metric in metrics_to_research:
+                if metric in found_now:
+                    status = "found"
+                elif metric in invalid_metrics or has_unattributed_errors:
+                    status = "invalid_output"
+                elif not_found_counts[metric] + 1 >= not_found_threshold:
+                    status = "consistently_not_found"
+                else:
+                    status = "not_found"
+                metric_outcomes.append({
+                    "financial_metric": metric,
+                    "status": status,
+                })
             record = {
                 "attempt_id": attempt_id,
                 "imdb_id": movie.imdb_id,
@@ -344,6 +548,7 @@ def run_pilot(
                 "release_year": movie.release_year,
                 "searched_at": searched_at,
                 **result,
+                "metric_outcomes": metric_outcomes,
                 "raw_response_file": str(raw_path),
             }
             completed += 1
@@ -360,16 +565,22 @@ def run_pilot(
                 "status": "failed",
                 "error_type": type(exc).__name__,
                 "error": str(exc),
+                "metric_outcomes": [
+                    {"financial_metric": metric, "status": "failed"}
+                    for metric in metrics_to_research
+                ],
             }
             if raw_response is not None:
                 record["raw_response_file"] = str(raw_path)
             failed += 1
         _write_json(result_path, record)
 
-    # Rebuild rather than append, so reruns cannot duplicate JSONL rows.
+    observation_count = 0
     with (output_dir / "observations.jsonl").open("w", encoding="utf-8") as file:
-        for path in sorted(result_dir.glob("*.json")):
-            record = json.loads(path.read_text(encoding="utf-8"))
+        for result_path in sorted(
+            output_dir.glob("*/attempt_*/results/outcome.json")
+        ):
+            record = json.loads(result_path.read_text(encoding="utf-8"))
             for observation in record.get("observations", []):
                 row = {
                     "attempt_id": record["attempt_id"],
@@ -379,16 +590,13 @@ def run_pilot(
                     **observation,
                 }
                 file.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
-
+                observation_count += 1
     summary = {
         "movies_submitted": len(movies),
         "completed": completed,
         "failed": failed,
         "skipped_existing": skipped,
-        "observations": sum(
-            len(json.loads(p.read_text(encoding="utf-8")).get("observations", []))
-            for p in result_dir.glob("*.json")
-        ),
+        "observations": observation_count,
     }
     _write_json(output_dir / "summary.json", summary)
     return summary

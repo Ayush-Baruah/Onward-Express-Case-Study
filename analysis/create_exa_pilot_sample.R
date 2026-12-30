@@ -1,7 +1,7 @@
 library(tidyverse)
 
 # Use the same source dataset and released-movie definition as the main analysis.
-file <- "~/Projects/imdb_movies_1920_2026.csv"
+file <- "data/input/imdb_movies_1920_2026.csv"
 
 pilot_movies_2016 <- read_csv(file, show_col_types = FALSE) %>%
   filter(
