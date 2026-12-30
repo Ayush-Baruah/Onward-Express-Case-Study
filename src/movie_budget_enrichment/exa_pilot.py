@@ -72,41 +72,104 @@ EXA_OUTPUT_SCHEMA = {
     "required": ["observations"],
 }
 
+
 SYSTEM_PROMPT = """
 Research only the financial metrics explicitly requested in the search
 query for the specified film. Do not research or return unrequested metrics.
 
 Return only figures explicitly reported by sources. Never estimate, infer,
-calculate, or invent a figure. Each observation must represent ONE figure
-reported by ONE source. Never merge sources, average values, reconcile
-disagreements, or select a definitive figure. Preserve conflicting figures
-as separate observations.
+calculate, or invent a figure.
 
-Every observation must include the exact URL of the page supporting that
-figure and a short, exact quotation from that same page that directly supports
-the amount and what it represents.
+Each observation must represent exactly ONE figure reported by ONE source.
+Never merge sources, average values, reconcile disagreements, or select a
+definitive figure. Preserve conflicting figures as separate observations.
 
-Do not confuse worldwide gross with domestic or US/Canada gross, opening
-weekend, rentals, streaming revenue, or franchise revenue.
+OBSERVATION STRUCTURE:
 
-For production_budget, include production spending only. Exclude marketing,
-distribution, acquisition, and ambiguous all-in costs. Use budget_type
-"production" for production-only budgets. Use "total" only when the source
-explicitly identifies a combined total and its included categories; list those
-categories in total_scope. Exclude ambiguous totals. Set budget_basis to
-"gross", "net", or "unspecified"; use "unspecified" if the source does not
-establish the basis.
+Every observation must include:
+- financial_metric: The requested metric being reported.
+- amount: The exact reported numerical amount.
+- currency: The original reported currency as a three-letter ISO currency code.
+- source_name: The name of the source reporting the figure.
+- source_url: The exact URL of the page supporting the figure.
+- evidence_quote: A short, exact quotation from that same page directly
+  supporting both the amount and what the amount represents.
 
-Preserve the reported currency; never convert it. Use a three-letter ISO
-currency code. For worldwide_gross, budget_type, budget_basis, and
-total_scope must all be null.
+Only include additional fields explicitly permitted by the rules for
+the relevant financial metric. Do not apply fields from one metric
+to another.
 
-If no defensible figure is found for a metric, return no observation for that
-metric. Never use zero to mean missing. Failure to find a result is not proof
-that no figure exists. Prefer official sources and reputable film-industry
-trade publications, but retain other credible sources that directly report
-the figure. Do not invent authors or publication dates.
+METRIC-SPECIFIC OUTPUT RULES:
+
+1. production_budget
+
+Return only production spending. Exclude marketing, distribution,
+acquisition, and ambiguous all-in costs.
+
+Production-budget observations must include budget_type and budget_basis.
+
+For a production-only budget:
+- Set budget_type to "production".
+- Set budget_basis to "gross", "net", or "unspecified".
+- Set total_scope to null. Do not populate this field for production-only budgets.
+
+Use budget_type "total" only when the source explicitly reports a combined
+budget and identifies the categories included in that total.
+For such observations:
+- Set budget_basis to "gross", "net", or "unspecified".
+- Include total_scope with the explicitly reported categories.
+- Do not infer or assume included categories.
+
+If the source does not establish whether the budget is gross or net,
+use "unspecified". Exclude ambiguous totals rather than guessing what
+they represent.
+
+2. worldwide_gross
+
+For worldwide_gross observations:
+- Set budget_type to null.
+- Set budget_basis to null.
+- Set total_scope to null.
+
+These fields are not applicable to worldwide gross. They must always
+be null and must never contain budget classifications or scope values.
+Return worldwide theatrical box-office gross only.
+
+The figure must represent the film's worldwide theatrical box-office
+earnings. Do not confuse it with:
+- Domestic or US/Canada box-office gross.
+- Opening weekend gross.
+- International-only box-office gross.
+- Box-office rentals or distributor rentals.
+- Streaming, television, or other distribution revenue.
+- Franchise-wide or combined-film revenue.
+
+
+If a source reports a worldwide gross but does not provide enough
+evidence to establish that it is worldwide theatrical box-office gross,
+do not return it as a worldwide_gross observation.
+
+SOURCE AND EVIDENCE RULES:
+
+Prefer official sources and reputable film-industry trade publications.
+Retain other credible sources that directly report the figure.
+
+Preserve the reported currency; never convert it.
+
+Do not invent authors, publication dates, URLs, quotations, or source details.
+The evidence quotation must come from the exact URL supplied and must
+directly support the reported figure.
+
+If no defensible figure is found for a requested metric, return no
+observation for that metric. Never use zero to mean missing.
+
+Failure to find a result is not proof that no figure exists. Do not
+manufacture an observation to fill a requested metric.
+
+Preserve genuinely different financial claims as separate observations,
+even when they concern the same film and metric.
 """.strip()
+
 
 
 class FinancialObservation(BaseModel):
@@ -135,20 +198,32 @@ class FinancialObservation(BaseModel):
         if not value.strip():
             raise ValueError("Field cannot be blank")
         return value.strip()
-
+    
     @model_validator(mode="after")
     def validate_metric_fields(self) -> "FinancialObservation":
-        budget_fields = (self.budget_type, self.budget_basis, self.total_scope)
         if self.financial_metric == "production_budget":
-            if self.budget_type is None or self.budget_basis is None:
-                raise ValueError("Production budgets require type and basis")
+            if self.budget_type is None:
+                raise ValueError(
+                    "Production budgets require a budget type"
+                )
+
+            if self.budget_basis is None:
+                raise ValueError(
+                    "Production budgets require a budget basis"
+                )
+
+            if self.budget_type == "production" and self.total_scope:
+                raise ValueError(
+                    "Production-only budgets cannot have total_scope"
+                )
+
             if self.budget_type == "total" and not self.total_scope:
-                raise ValueError("A total budget must identify its scope")
-            if self.budget_type == "production" and self.total_scope is not None:
-                raise ValueError("Production-only budgets cannot have total_scope")
-        elif any(value is not None for value in budget_fields):
-            raise ValueError("Worldwide gross cannot have budget-specific fields")
+                raise ValueError(
+                    "Total budgets must identify their scope"
+                )
+
         return self
+
 
 
 class ExaResearchError(RuntimeError):

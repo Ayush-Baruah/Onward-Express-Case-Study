@@ -1,0 +1,1262 @@
+
+Doctor Strange
+{
+  "attempt_id": "5e35c8e0-6cd5-4d61-bd2a-49ee8564b7a6",
+  "imdb_id": "tt1211837",
+  "title": "Doctor Strange",
+  "release_year": 2016,
+  "searched_at": "2026-12-30T03:13:52.406151+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "165000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt1211837/",
+      "evidence_quote": "Budget: $165,000,000",
+      "source_author": null,
+      "retrieved_title": "Doctor Strange - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "165000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Hollywood Reporter",
+      "source_url": "https://www.hollywoodreporter.com/movies/movie-news/weekend-box-office-doctor-strange-opens-spellbinding-85m-us-hits-325m-globally-944503/",
+      "evidence_quote": "Doctor Strange cost $165 million to produce and is the first movie to play in more than 1,000 Imax theaters",
+      "source_author": "Pamela McClintock",
+      "retrieved_title": "Benedict Cumberbatch's 'Doctor Strange' Opens to Huge $85M: Box Office",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [],
+  "validation_errors": [
+    {
+      "observation_index": 2,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...releases) $677,796,833'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 677796833,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo",
+        "source_url": "https://www.boxofficemojo.com/title/tt1211837/",
+        "evidence_quote": "Worldwide (all releases) $677,796,833"
+      }
+    },
+    {
+      "observation_index": 3,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...3 million $676,343,174'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 676343174,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "The Numbers",
+        "source_url": "https://www.the-numbers.com/movie/Doctor-Strange-%282016%29",
+        "evidence_quote": "Worldwide $676.3 million $676,343,174"
+      }
+    }
+  ],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "invalid_output"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry4/tt1211837/attempt_001/raw/exa_response.json"
+}
+
+Suicide Squad
+{
+  "attempt_id": "7905e9f1-8efe-48a2-9b77-6e62dc13dca1",
+  "imdb_id": "tt1386697",
+  "title": "Suicide Squad",
+  "release_year": 2016,
+  "searched_at": "2026-12-30T03:14:05.975530+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "175000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo - Suicide Squad (tt1386697)",
+      "source_url": "https://www.boxofficemojo.com/title/tt1386697/",
+      "evidence_quote": "Budget: $175,000,000",
+      "source_author": null,
+      "retrieved_title": "Suicide Squad - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "175000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Numbers - Suicide Squad (2016)",
+      "source_url": "https://www.the-numbers.com/movie/Suicide-Squad",
+      "evidence_quote": "Budget $175.0 million ... Return on budget? 4.3\u00d7 Worldwide box office divided by the production budget. It leaves out marketing costs and the share of ticket sales kept by theaters.",
+      "source_author": null,
+      "retrieved_title": "Suicide Squad (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": false
+    }
+  ],
+  "validation_warnings": [
+    "Observation 1: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [
+    {
+      "observation_index": 2,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...\u00b7 International 56.6%'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 749200054,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo - Suicide Squad (tt1386697)",
+        "source_url": "https://www.boxofficemojo.com/title/tt1386697/",
+        "evidence_quote": "Worldwide $749,200,054 ... Gross (worldwide) $749,200,054 Domestic 43.4% \u00b7 International 56.6%"
+      }
+    },
+    {
+      "observation_index": 3,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor... Office | $745,744,980'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 745744980,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "The Numbers (mobile) - Suicide Squad (2016)",
+        "source_url": "https://m.the-numbers.com/movie/Suicide-Squad",
+        "evidence_quote": "Worldwide Box Office | $745,744,980"
+      }
+    },
+    {
+      "observation_index": 4,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...de gross: $746,846,894'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 746846894,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Business Insider - 100 Highest-Grossing Movies of All Time at the Worldwide Box Office",
+        "source_url": "https://www.businessinsider.com/100-highest-grossing-movies-of-all-time-at-the-worldwide-box-office-2018-11",
+        "evidence_quote": "94. \"Suicide Squad\" (2016) ... Worldwide gross: $746,846,894"
+      }
+    }
+  ],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "invalid_output"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry4/tt1386697/attempt_001/raw/exa_response.json"
+}
+
+Deadpool
+{
+  "attempt_id": "8ad9b9a5-bde6-4053-9a21-dd8856e1e9bd",
+  "imdb_id": "tt1431045",
+  "title": "Deadpool",
+  "release_year": 2016,
+  "searched_at": "2026-12-30T03:13:44.021305+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "58000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt1431045/",
+      "evidence_quote": "Budget: $58,000,000",
+      "source_author": null,
+      "retrieved_title": "Deadpool - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "58000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Deadpool",
+      "evidence_quote": "Budget $58.0 million ... Return on budget? 13.5\u00d7 Worldwide box office divided by the production budget. It leaves out marketing costs and the share of ticket sales kept by theaters.",
+      "source_author": null,
+      "retrieved_title": "Deadpool (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "58000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Deadline",
+      "source_url": "https://deadline.com/2017/04/deadpool-box-office-profit-2016-1202057182/",
+      "evidence_quote": "Strong word of mouth sustained the film for a long run that brought $363 million domestic, and $420 million (no China) for a total of $783 million. All that on a $58 million production budget.",
+      "source_author": "Mike Fleming Jr",
+      "retrieved_title": "'Deadpool' Box Office Profits 2016: A Great Marvel Of Recent Movie History",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 1: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [
+    {
+      "observation_index": 3,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...releases) $782,837,347'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 782837347,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo",
+        "source_url": "https://www.boxofficemojo.com/title/tt1431045/",
+        "evidence_quote": "Worldwide (all releases) $782,837,347"
+      }
+    },
+    {
+      "observation_index": 4,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...9 million $781,947,691'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 781947691,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "The Numbers",
+        "source_url": "https://www.the-numbers.com/movie/Deadpool",
+        "evidence_quote": "Worldwide $781.9 million $781,947,691"
+      }
+    },
+    {
+      "observation_index": 5,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor... total of $783 million'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 783000000,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Deadline",
+        "source_url": "https://deadline.com/2017/04/deadpool-box-office-profit-2016-1202057182/",
+        "evidence_quote": "brought $363 million domestic, and $420 million (no China) for a total of $783 million"
+      }
+    },
+    {
+      "observation_index": 6,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...dget of $56.7 million.'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 782800000,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Wikipedia - Deadpool (film)",
+        "source_url": "https://en.wikipedia.org/wiki/Deadpool_(film)",
+        "evidence_quote": "Deadpool grossed $363 million in the United States and Canada and $419.8 million in other countries for a worldwide total of $782.8 million, against a budget of $56.7 million."
+      }
+    }
+  ],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "invalid_output"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry4/tt1431045/attempt_001/raw/exa_response.json"
+}
+
+Hacksaw Ridge
+{
+  "attempt_id": "86948cfc-1d0c-45e4-86cc-db950e6c52b2",
+  "imdb_id": "tt2119532",
+  "title": "Hacksaw Ridge",
+  "release_year": 2016,
+  "searched_at": "2026-12-30T03:14:14.780414+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "40000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt2119532/",
+      "evidence_quote": "Budget: $40,000,000",
+      "source_author": null,
+      "retrieved_title": "Hacksaw Ridge - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "40000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Hacksaw-Ridge",
+      "evidence_quote": "Budget $40.0 million ... Return on budget? 4.2\u00d7 Worldwide box office divided by the production budget. It leaves out marketing costs and the share of ticket sales kept by theaters.",
+      "source_author": null,
+      "retrieved_title": "Hacksaw Ridge (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "40000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Wikipedia (Hacksaw Ridge)",
+      "source_url": "https://en.wikipedia.org/wiki/Hacksaw_Ridge",
+      "evidence_quote": "Hacksaw Ridge grossed $67.2 million in the United States and Canada and $113.4 million in other countries for a worldwide total of $180.6 million, against a production budget of $40 million.",
+      "source_author": null,
+      "retrieved_title": "Hacksaw Ridge",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 1: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [
+    {
+      "observation_index": 3,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...\u00b7 International 62.8%'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 180470148,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo",
+        "source_url": "https://www.boxofficemojo.com/title/tt2119532/",
+        "evidence_quote": "Worldwide $180,470,148 ... Gross (worldwide) $180,470,148 Domestic 37.2% \u00b7 International 62.8%"
+      }
+    },
+    {
+      "observation_index": 4,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...1 million $169,110,090'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 169110090,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "The Numbers",
+        "source_url": "https://www.the-numbers.com/movie/Hacksaw-Ridge",
+        "evidence_quote": "Worldwide $169.1 million $169,110,090"
+      }
+    },
+    {
+      "observation_index": 5,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor... budget of $40 million'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 180600000,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Wikipedia (Hacksaw Ridge)",
+        "source_url": "https://en.wikipedia.org/wiki/Hacksaw_Ridge",
+        "evidence_quote": "for a worldwide total of $180.6 million, against a production budget of $40 million"
+      }
+    },
+    {
+      "observation_index": 6,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...\u00b7 USD \u00b7 Source: TMDB'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 175302354,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "CineSum",
+        "source_url": "https://cinesum.com/films/hacksaw-ridge-2016",
+        "evidence_quote": "Worldwide gross to date $175.3M ... $175,302,354 \u00b7 USD \u00b7 Source: TMDB"
+      }
+    }
+  ],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "invalid_output"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry4/tt2119532/attempt_001/raw/exa_response.json"
+}
+
+Arrival
+{
+  "attempt_id": "3b384352-9a07-4f26-bb8d-fe17fea13a6d",
+  "imdb_id": "tt2543164",
+  "title": "Arrival",
+  "release_year": 2016,
+  "searched_at": "2026-12-30T03:13:54.884175+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "47000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt2543164/",
+      "evidence_quote": "Budget: $47,000,000",
+      "source_author": null,
+      "retrieved_title": "Arrival - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "47000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Variety",
+      "source_url": "https://variety.com/2016/film/news/amy-adams-arrival-worldwide-box-office-1201932261/",
+      "evidence_quote": "The film, financed by FilmNation Entertainment and Lava Bear Films, carries a $47 million budget.",
+      "source_author": "Dave McNary",
+      "retrieved_title": "Amy Adams' 'Arrival' Tops $100 Million at Worldwide Box Office",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [],
+  "validation_errors": [
+    {
+      "observation_index": 2,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...releases) $218,894,581'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 218894581,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo",
+        "source_url": "https://www.boxofficemojo.com/title/tt2543164/",
+        "evidence_quote": "Worldwide (all releases) $218,894,581"
+      }
+    },
+    {
+      "observation_index": 3,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...Worldwide $203,388,186'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 203388186,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo (original release)",
+        "source_url": "https://www.boxofficemojo.com/release/rl3195962881/?sort=grossToDate",
+        "evidence_quote": "Worldwide $203,388,186"
+      }
+    },
+    {
+      "observation_index": 4,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...1 million $202,109,476'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 202109476,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "The Numbers",
+        "source_url": "https://www.the-numbers.com/movie/Arrival-(2016)",
+        "evidence_quote": "Worldwide $202.1 million $202,109,476"
+      }
+    },
+    {
+      "observation_index": 5,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...rldwide - $212,758,656'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 212758656,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "IMDb",
+        "source_url": "https://www.imdb.com/title/tt2543164",
+        "evidence_quote": "Gross worldwide - $212,758,656"
+      }
+    },
+    {
+      "observation_index": 6,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...budget of $47 million.'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 213000000,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Wikipedia",
+        "source_url": "https://en.wikipedia.org/wiki/Arrival_(film)",
+        "evidence_quote": "Arrival grossed $100 million in the United States and Canada, and $113 million in other countries, for a worldwide total of $213 million, against a production budget of $47 million."
+      }
+    }
+  ],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "invalid_output"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry4/tt2543164/attempt_001/raw/exa_response.json"
+}
+
+Zootopia
+{
+  "attempt_id": "fc70039c-1fcc-4833-8215-d87578093cee",
+  "imdb_id": "tt2948356",
+  "title": "Zootopia",
+  "release_year": 2016,
+  "searched_at": "2026-12-30T03:14:18.458694+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "150000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Numbers - Zootopia (2016) Box Office and Financial Information",
+      "source_url": "https://www.the-numbers.com/movie/Zootopia-%282016%29",
+      "evidence_quote": "Budget $150.0 million ... Return on budget? 6.8\u00d7 Worldwide box office divided by the production budget.",
+      "source_author": null,
+      "retrieved_title": "Zootopia (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "150000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Wikipedia - Zootopia",
+      "source_url": "https://en.wikipedia.org/wiki/Zootopia",
+      "evidence_quote": "Zootopia grossed $341.3 million in the US and Canada and $682.5 million in other countries for a worldwide total of $1.026 billion, against a budget of $150 million.",
+      "source_author": null,
+      "retrieved_title": "Zootopia",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 0: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [
+    {
+      "observation_index": 2,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...leases) $1,025,521,689'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 1025521689,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo - Zootopia (2016)",
+        "source_url": "https://www.boxofficemojo.com/title/tt2948356/",
+        "evidence_quote": "Worldwide (all releases) $1,025,521,689"
+      }
+    },
+    {
+      "observation_index": 3,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...billion $1,018,474,875'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 1018474875,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "The Numbers - Zootopia (2016) Box Office and Financial Information",
+        "source_url": "https://www.the-numbers.com/movie/Zootopia-%282016%29",
+        "evidence_quote": "Worldwide $1.02 billion $1,018,474,875"
+      }
+    },
+    {
+      "observation_index": 4,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...udget of $150 million.'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 1026000000,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Wikipedia - Zootopia",
+        "source_url": "https://en.wikipedia.org/wiki/Zootopia",
+        "evidence_quote": "Zootopia grossed $341.3 million in the US and Canada and $682.5 million in other countries for a worldwide total of $1.026 billion, against a budget of $150 million."
+      }
+    }
+  ],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "invalid_output"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry4/tt2948356/attempt_001/raw/exa_response.json"
+}
+
+Batman v Superman: Dawn of Justice
+{
+  "attempt_id": "13642e7e-d4a6-4982-a9ee-2bd7f4c31bdd",
+  "imdb_id": "tt2975590",
+  "title": "Batman v Superman: Dawn of Justice",
+  "release_year": 2016,
+  "searched_at": "2026-12-30T03:13:58.809859+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "250000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Variety \u2014 Why 'Batman v Superman' Is Still a High-Stakes Bet",
+      "source_url": "https://variety.com/2016/film/news/wb-batman-v-superman-faces-high-expectations-1201729887/",
+      "evidence_quote": "With a production cost of at least $250 million and added global marketing costs easily topping $150 million, the movie would have to gross $800 million to recoup its investment",
+      "source_author": "James Rainey",
+      "retrieved_title": "WB's 'Batman v Superman' Faces High Expecations",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "263000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Numbers \u2014 Batman v Superman: Dawn of Justice (2016) Box Office and Financial Information",
+      "source_url": "https://www.the-numbers.com/movie/Batman-v-Superman-Dawn-of-Justice",
+      "evidence_quote": "Budget $263.0 million",
+      "source_author": null,
+      "retrieved_title": "Batman v Superman: Dawn of Justice (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "260000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Deadline \u2014 'Batman V Superman' Box Office Profits 2016",
+      "source_url": "https://deadline.com/2017/03/batman-v-superman-box-office-profit-2016-1202049201/",
+      "evidence_quote": "The picture cost a reported $260 million, and turned in a $166 million opening weekend, one of the biggest in movie history.",
+      "source_author": "Mike Fleming Jr",
+      "retrieved_title": "'Batman V Superman' Box Office Profits 2016: Missed Opportunity To Gross $1B?",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [],
+  "validation_errors": [
+    {
+      "observation_index": 3,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...000,000 | $874,360,194'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 874360194,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo \u2014 Batman v Superman: Dawn of Justice (2016)",
+        "source_url": "https://www.boxofficemojo.com/title/tt2975590/",
+        "evidence_quote": "Worldwide (all releases) $874,362,803 ... Original Release | Mar 23-Apr 1, 2016 | 64 areas | $330,360,194 | $544,000,000 | $874,360,194"
+      }
+    },
+    {
+      "observation_index": 4,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...4 million $874,360,194'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 874360194,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "The Numbers \u2014 Batman v Superman: Dawn of Justice (2016)",
+        "source_url": "https://www.the-numbers.com/movie/Batman-v-Superman-Dawn-of-Justice",
+        "evidence_quote": "Worldwide $874.4 million $874,360,194"
+      }
+    },
+    {
+      "observation_index": 5,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...ox Office $867,500,281'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 867500281,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "The Numbers (archived 2019) \u2014 Batman v Superman: Dawn of Justice Financial Information",
+        "source_url": "https://web.archive.org/web/20190427194839/www.the-numbers.com/movie/Batman-v-Superman-Dawn-of-Justice",
+        "evidence_quote": "Worldwide Box Office $867,500,281"
+      }
+    }
+  ],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "invalid_output"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry4/tt2975590/attempt_001/raw/exa_response.json"
+}
+
+Captain America: Civil War
+{
+  "attempt_id": "af538206-863e-4a82-ad22-4d1daad5b144",
+  "imdb_id": "tt3498820",
+  "title": "Captain America: Civil War",
+  "release_year": 2016,
+  "searched_at": "2026-12-30T03:13:49.122564+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "250000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Numbers - Captain America: Civil War (2016) Box Office and Financial Information",
+      "source_url": "https://www.the-numbers.com/movie/Captain-America-Civil-War",
+      "evidence_quote": "Budget $250.0 million ... Return on budget? 4.6\u00d7 Worldwide box office divided by the production budget. It leaves out marketing costs and the share of ticket sales kept by theaters.",
+      "source_author": null,
+      "retrieved_title": "Captain America: Civil War (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "250000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Deadline - 'Captain America: Civil War' Box Office Profits 2016",
+      "source_url": "https://deadline.com/2017/03/captain-america-civil-war-box-office-profit-2016-1202053411/",
+      "evidence_quote": "Marvel went all in on this film, with a production budget of $250 million.",
+      "source_author": "Mike Fleming Jr",
+      "retrieved_title": "'Captain America: Civil War' Box Office Profits 2016: A Marvel Of A War Chest",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 0: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [
+    {
+      "observation_index": 2,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...leases) $1,155,046,416'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 1155046416,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo - Captain America: Civil War (tt3498820)",
+        "source_url": "https://www.boxofficemojo.com/title/tt3498820/",
+        "evidence_quote": "Worldwide (all releases) $1,155,046,416"
+      }
+    },
+    {
+      "observation_index": 3,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...rldwide $1,153,296,293'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 1153296293,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo - Captain America: Civil War original release",
+        "source_url": "https://www.boxofficemojo.com/release/rl3210970625/?sort=rank",
+        "evidence_quote": "Domestic (35.4%) $408,084,349 International (64.6%) $745,211,944 Worldwide $1,153,296,293"
+      }
+    },
+    {
+      "observation_index": 4,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...billion $1,151,899,586'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 1151899586,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "The Numbers - Captain America: Civil War (2016) Box Office and Financial Information",
+        "source_url": "https://www.the-numbers.com/movie/Captain-America-Civil-War",
+        "evidence_quote": "Worldwide $1.15 billion $1,151,899,586"
+      }
+    }
+  ],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "invalid_output"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry4/tt3498820/attempt_001/raw/exa_response.json"
+}
+
+Rogue One: A Star Wars Story
+{
+  "attempt_id": "fddf8d56-cf22-45ee-b368-fd6ca250f8cf",
+  "imdb_id": "tt3748528",
+  "title": "Rogue One: A Star Wars Story",
+  "release_year": 2016,
+  "searched_at": "2026-12-30T03:14:09.009843+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "200000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Los Angeles Times",
+      "source_url": "https://www.latimes.com/business/hollywood/la-fi-ct-movie-projector-20161213-story.html",
+      "evidence_quote": "With an estimated $200-million production budget, \"Rogue One\" takes place before the events of George Lucas' first \"Star Wars\" film from 1977",
+      "source_author": "Ryan Faughnder",
+      "retrieved_title": "Star Wars prequel 'Rogue One' could be headed for a massive $300-million global debut - Los Angeles Times",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "200000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt3748528/",
+      "evidence_quote": "Budget: $200,000,000",
+      "source_author": null,
+      "retrieved_title": "Rogue One: A Star Wars Story - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "280200000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "gross",
+      "total_scope": [],
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Rogue-One-A-Star-Wars-Story",
+      "evidence_quote": "Budget $280.2 million",
+      "source_author": null,
+      "retrieved_title": "Rogue One: A Star Wars Story (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "280200000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "gross",
+      "total_scope": [],
+      "source_name": "Wikipedia (Rogue One: A Star Wars Story)",
+      "source_url": "https://en.wikipedia.org/wiki/Rogue_One:_A_Star_Wars_Story",
+      "evidence_quote": "After the film was released, according to reports based on tax filing in the United Kingdom, the film had spent an estimated total of $280.2 million and was eligible for UK film production tax breaks which brought the final net cost down to $232.4 million.",
+      "source_author": null,
+      "retrieved_title": "Rogue One",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "232400000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "net",
+      "total_scope": [],
+      "source_name": "Wikipedia (Rogue One: A Star Wars Story)",
+      "source_url": "https://en.wikipedia.org/wiki/Rogue_One:_A_Star_Wars_Story",
+      "evidence_quote": "...was eligible for UK film production tax breaks which brought the final net cost down to $232.4 million.",
+      "source_author": null,
+      "retrieved_title": "Rogue One",
+      "quote_found_in_highlights": false
+    }
+  ],
+  "validation_warnings": [
+    "Observation 0: quote not found in returned highlights; manually inspect the source page.",
+    "Observation 4: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [
+    {
+      "observation_index": 5,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...leases) $1,058,684,742'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 1058684742,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo",
+        "source_url": "https://www.boxofficemojo.com/title/tt3748528/",
+        "evidence_quote": "Worldwide (all releases) $1,058,684,742"
+      }
+    },
+    {
+      "observation_index": 6,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...rldwide $1,056,057,273'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 1056057273,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo (Original Release)",
+        "source_url": "https://www.boxofficemojo.com/release/rl2557707777/?sort=rank&sortDir=asc",
+        "evidence_quote": "Worldwide $1,056,057,273"
+      }
+    },
+    {
+      "observation_index": 7,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...billion $1,055,083,596'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 1055083596,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "The Numbers",
+        "source_url": "https://www.the-numbers.com/movie/Rogue-One-A-Star-Wars-Story",
+        "evidence_quote": "Worldwide $1.06 billion $1,055,083,596"
+      }
+    },
+    {
+      "observation_index": 8,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor....055 billion globally.'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 1055000000,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Deadline",
+        "source_url": "https://deadline.com/2017/04/rogue-one-box-office-profit-2016-1202054697/",
+        "evidence_quote": "The film grossed $531 million domestic, $453 million international and $70 million in China for a total of $1.055 billion globally."
+      }
+    }
+  ],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "invalid_output"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry4/tt3748528/attempt_001/raw/exa_response.json"
+}
+
+La La Land
+{
+  "attempt_id": "71ef0ef0-631c-42b7-9f2c-133d96401927",
+  "imdb_id": "tt3783958",
+  "title": "La La Land",
+  "release_year": 2016,
+  "searched_at": "2026-12-30T03:14:02.975159+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "30000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Los Angeles Times",
+      "source_url": "https://www.latimes.com/business/hollywood/la-fi-ct-la-la-land-lionsgate-20170120-story.html",
+      "evidence_quote": "The movie, which cost $30 million to make, has grossed $174 million worldwide... The production's $30-million budget was co-financed by L.A.-based Black Label Media and China's TIK Films.",
+      "source_author": "Ryan Faughnder",
+      "retrieved_title": "With 'La La Land,' which hauled in 14 Oscar nominations, Lionsgate's gamble is paying off big - Los Angeles Times",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "30000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Wall Street Journal",
+      "source_url": "https://www.wsj.com/articles/la-la-land-other-oscar-hopefuls-found-funding-beyond-hollywood-mainstream-1488143519",
+      "evidence_quote": "It took three companies to put together \"La La Land's\" modest $30 million budget",
+      "source_author": "Ben Fritz, Erich Schwartzel",
+      "retrieved_title": "\u2018La La Land,\u2019 Other Oscar Hopefuls Found Funding Beyond Hollywood Mainstream - WSJ",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "30000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/La-La-Land-(2016)",
+      "evidence_quote": "Budget $30.0 million",
+      "source_author": null,
+      "retrieved_title": "La La Land (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 0: quote not found in returned highlights; manually inspect the source page.",
+    "Observation 1: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [
+    {
+      "observation_index": 3,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...305,892 | $447,407,695'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 447407695,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo",
+        "source_url": "https://www.boxofficemojo.com/title/tt3783958/",
+        "evidence_quote": "Original Release | Dec 8-Feb 24, 2017 | 66 areas | $151,101,803 | $296,305,892 | $447,407,695"
+      }
+    },
+    {
+      "observation_index": 4,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor... Office | $504,618,524'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 504618524,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "The Numbers (mobile)",
+        "source_url": "https://m.the-numbers.com/movie/La-La-Land",
+        "evidence_quote": "Worldwide Box Office | $504,618,524"
+      }
+    },
+    {
+      "observation_index": 5,
+      "financial_metric": "worldwide_gross",
+      "error_type": "ValidationError",
+      "error": "1 validation error for FinancialObservation\n  Value error, Worldwide gross cannot have budget-specific fields [type=value_error, input_value={'financial_metric': 'wor...releases) $565,073,717'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "raw_observation": {
+        "financial_metric": "worldwide_gross",
+        "amount": 565073717,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Box Office Mojo (all releases)",
+        "source_url": "https://www.boxofficemojo.com/title/tt3783958/rankings/",
+        "evidence_quote": "Worldwide (all releases) $565,073,717"
+      }
+    }
+  ],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "invalid_output"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry4/tt3783958/attempt_001/raw/exa_response.json"
+}
