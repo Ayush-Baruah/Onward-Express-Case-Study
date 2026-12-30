@@ -310,33 +310,78 @@ def _write_json(path: Path, value: Any) -> None:
     )
 
 
+
 def run_pilot(
-    exa_client: Any,
+    exa_client,
     movies: list[Movie],
     output_dir: Path,
     *,
     overwrite: bool = False,
 ) -> dict[str, int]:
-    """Run sequentially; retain raw responses and resumable per-movie results."""
-    raw_dir, result_dir = output_dir / "raw", output_dir / "results"
-    raw_dir.mkdir(parents=True, exist_ok=True)
-    result_dir.mkdir(parents=True, exist_ok=True)
+    """Run research attempts sequentially and preserve every attempt."""
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
     completed = failed = skipped = 0
 
     for movie in movies:
-        result_path = result_dir / f"{movie.imdb_id}.json"
-        raw_path = raw_dir / f"{movie.imdb_id}.json"
-        if result_path.exists() and not overwrite:
-            old = json.loads(result_path.read_text(encoding="utf-8"))
-            if old.get("status") == "completed":
-                skipped += 1
-                continue
+        movie_dir = output_dir / movie.imdb_id
+        movie_dir.mkdir(parents=True, exist_ok=True)
+
+        # Find existing attempts and determine the next sequential number.
+        existing_attempts = sorted(movie_dir.glob("attempt_*"))
+
+        attempt_numbers = [
+            int(path.name.removeprefix("attempt_"))
+            for path in existing_attempts
+            if path.is_dir()
+            and path.name.removeprefix("attempt_").isdigit()
+        ]
+
+        next_attempt_number = max(attempt_numbers, default=0) + 1
+
+        # Preserve the previous behavior: skip a movie if its latest
+        # research attempt completed, unless overwrite=True.
+        if existing_attempts and not overwrite:
+            previous_results = [
+                path / "results" / "outcome.json"
+                for path in existing_attempts
+            ]
+
+            existing_records = [
+                json.loads(path.read_text(encoding="utf-8"))
+                for path in previous_results
+                if path.exists()
+            ]
+
+            if existing_records:
+                latest_record = max(
+                    existing_records,
+                    key=lambda record: record["searched_at"],
+                )
+
+                if latest_record.get("status") == "completed":
+                    skipped += 1
+                    continue
+
+        attempt_dir = movie_dir / f"attempt_{next_attempt_number:03d}"
+        raw_dir = attempt_dir / "raw"
+        result_dir = attempt_dir / "results"
+
+        raw_dir.mkdir(parents=True)
+        result_dir.mkdir(parents=True)
+
+        raw_path = raw_dir / "exa_response.json"
+        result_path = result_dir / "outcome.json"
 
         attempt_id = str(uuid.uuid4())
         searched_at = datetime.now(timezone.utc).isoformat()
+
         try:
             result = research_movie(exa_client, movie)
+
             _write_json(raw_path, result.pop("raw_response"))
+
             record = {
                 "attempt_id": attempt_id,
                 "imdb_id": movie.imdb_id,
@@ -346,11 +391,15 @@ def run_pilot(
                 **result,
                 "raw_response_file": str(raw_path),
             }
+
             completed += 1
+
         except Exception as exc:
             raw_response = getattr(exc, "raw_response", None)
+
             if raw_response is not None:
                 _write_json(raw_path, raw_response)
+
             record = {
                 "attempt_id": attempt_id,
                 "imdb_id": movie.imdb_id,
@@ -361,15 +410,28 @@ def run_pilot(
                 "error_type": type(exc).__name__,
                 "error": str(exc),
             }
+
             if raw_response is not None:
                 record["raw_response_file"] = str(raw_path)
+
             failed += 1
+
         _write_json(result_path, record)
 
-    # Rebuild rather than append, so reruns cannot duplicate JSONL rows.
-    with (output_dir / "observations.jsonl").open("w", encoding="utf-8") as file:
-        for path in sorted(result_dir.glob("*.json")):
-            record = json.loads(path.read_text(encoding="utf-8"))
+    # Rebuild the observations file from every preserved attempt.
+    observation_count = 0
+
+    with (output_dir / "observations.jsonl").open(
+        "w",
+        encoding="utf-8",
+    ) as file:
+        for result_path in sorted(
+            output_dir.glob("*/attempt_*/results/outcome.json")
+        ):
+            record = json.loads(
+                result_path.read_text(encoding="utf-8")
+            )
+
             for observation in record.get("observations", []):
                 row = {
                     "attempt_id": record["attempt_id"],
@@ -378,20 +440,29 @@ def run_pilot(
                     "release_year": record["release_year"],
                     **observation,
                 }
-                file.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+
+                file.write(
+                    json.dumps(
+                        row,
+                        ensure_ascii=False,
+                        default=str,
+                    ) + "\n"
+                )
+
+                observation_count += 1
 
     summary = {
         "movies_submitted": len(movies),
         "completed": completed,
         "failed": failed,
         "skipped_existing": skipped,
-        "observations": sum(
-            len(json.loads(p.read_text(encoding="utf-8")).get("observations", []))
-            for p in result_dir.glob("*.json")
-        ),
+        "observations": observation_count,
     }
+
     _write_json(output_dir / "summary.json", summary)
+
     return summary
+
 
 
 def main() -> None:
