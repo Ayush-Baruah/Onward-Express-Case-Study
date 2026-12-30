@@ -363,7 +363,13 @@ def run_pilot(
         found_metrics = set()
         not_found_counts = {metric: 0 for metric in all_metrics}
         for record in records:
-            for outcome in record.get("metric_outcomes", []):
+            outcomes = record.get("metric_outcomes", [])
+            found_in_attempt = {
+                outcome.get("financial_metric")
+                for outcome in outcomes
+                if outcome.get("status") == "found"
+            }
+            for outcome in outcomes:
                 metric = outcome.get("financial_metric")
                 status = outcome.get("status")
                 if metric not in not_found_counts:
@@ -371,7 +377,12 @@ def run_pilot(
                 if status == "found":
                     found_metrics.add(metric)
                 elif status == "not_found":
-                    not_found_counts[metric] += 1
+                    # A mixed initial search that found another metric is
+                    # discovery, not a dedicated unsuccessful retry for this
+                    # remaining metric. Start its retry threshold on the
+                    # subsequent metric-specific searches.
+                    if not found_in_attempt:
+                        not_found_counts[metric] += 1
                 elif status == "consistently_not_found":
                     not_found_counts[metric] = not_found_threshold
 
