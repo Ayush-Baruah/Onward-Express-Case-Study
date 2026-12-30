@@ -73,8 +73,8 @@ EXA_OUTPUT_SCHEMA = {
 }
 
 SYSTEM_PROMPT = """
-Research BOTH the production budget and worldwide box-office gross for the
-specified film.
+Research only the financial metrics explicitly requested in the search
+query for the specified film. Do not research or return unrequested metrics.
 
 Return only figures explicitly reported by sources. Never estimate, infer,
 calculate, or invent a figure. Each observation must represent ONE figure
