@@ -153,7 +153,7 @@ def test_single_search_returns_multiple_observations():
     assert result["observations"][0]["quote_found_in_highlights"] is True
 
 
-def test_rejects_source_url_not_returned_by_exa():
+def test_source_url_not_returned_by_exa_is_recorded_as_validation_error():
     content = {"observations": [{
         "financial_metric": "worldwide_gross", "amount": 73_000_000,
         "currency": "USD", "budget_type": None, "budget_basis": None,
@@ -161,8 +161,11 @@ def test_rejects_source_url_not_returned_by_exa():
         "source_url": "https://not-retrieved.example/film",
         "evidence_quote": "Worldwide gross was $73 million.",
     }]}
-    with pytest.raises(ExaResearchError, match="absent from Exa"):
-        research_movie(FakeExa(make_response(content)), make_movie())
+    result = research_movie(FakeExa(make_response(content)), make_movie())
+
+    assert result["observations"] == []
+    assert len(result["validation_errors"]) == 1
+    assert "absent from Exa" in result["validation_errors"][0]["error"]
 
 
 def test_rejects_invalid_structured_output():
