@@ -289,7 +289,9 @@ def research_movie(
                 validation_errors.append({
                     "observation_index": index,
                     "financial_metric": (
-                        raw_metric if raw_metric in valid_metrics else None
+                        raw_metric
+                        if isinstance(raw_metric, str) and raw_metric in valid_metrics
+                        else None
                     ),
                     "error_type": type(exc).__name__,
                     "error": str(exc),
