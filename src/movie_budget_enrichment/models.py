@@ -69,6 +69,7 @@ ResearchStatus = Literal[
     "found",
     "not_found",
     "failed",
+    "consistently_not_found",
 ]
 
 SourceType = Literal[

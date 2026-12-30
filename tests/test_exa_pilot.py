@@ -30,15 +30,71 @@ def make_response(content):
     )
     return SimpleNamespace(output=SimpleNamespace(content=content), results=[result])
 
+def make_budget_observation():
+    return {
+        "financial_metric": "production_budget",
+        "amount": 25_000_000,
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": None,
+        "source_name": "Example Publication",
+        "source_url": "https://example.com/film",
+        "evidence_quote": "The film had a production budget of $25 million.",
+    }
+
+
+def make_gross_observation():
+    return {
+        "financial_metric": "worldwide_gross",
+        "amount": 73_000_000,
+        "currency": "USD",
+        "budget_type": None,
+        "budget_basis": None,
+        "total_scope": None,
+        "source_name": "Example Publication",
+        "source_url": "https://example.com/film",
+        "evidence_quote": "Its worldwide box office gross was $73 million.",
+    }
+
+
+def read_attempt_records(output_dir, imdb_id):
+    movie_dir = output_dir / imdb_id
+
+    return [
+        json.loads(
+            (attempt_dir / "results" / "outcome.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        for attempt_dir in sorted(movie_dir.glob("attempt_*"))
+    ]
+
+
+def get_metric_statuses(record):
+    return {
+        outcome["financial_metric"]: outcome["status"]
+        for outcome in record["metric_outcomes"]
+    }
+
 
 class FakeExa:
     def __init__(self, response):
-        self.response = response
+        self.responses = [response]
         self.calls = []
 
     def search(self, **kwargs):
         self.calls.append(kwargs)
-        return self.response
+
+        if not self.responses:
+            raise AssertionError("FakeExa has no more responses configured.")
+
+        response = self.responses.pop(0)
+
+        if isinstance(response, BaseException):
+            raise response
+
+        return response
 
 
 def test_output_schema_respects_exa_property_limit():
@@ -210,7 +266,31 @@ def test_completed_research_is_skipped_on_rerun(tmp_path):
     movie = make_movie()
     output_dir = tmp_path / "research"
 
-    content = {"observations": []}
+    content = {"observations": [
+        {
+            "financial_metric": "production_budget",
+            "amount": 25_000_000,
+            "currency": "USD",
+            "budget_type": "production",
+            "budget_basis": "unspecified",
+            "total_scope": None,
+            "source_name": "Example Publication",
+            "source_url": "https://example.com/film",
+            "evidence_quote": "The film had a production budget of $25 million.",
+        },
+        {
+            "financial_metric": "worldwide_gross",
+            "amount": 73_000_000,
+            "currency": "USD",
+            "budget_type": None,
+            "budget_basis": None,
+            "total_scope": None,
+            "source_name": "Example Publication",
+            "source_url": "https://example.com/film",
+            "evidence_quote": "Its worldwide box office gross was $73 million.",
+        },
+    ]}
+
     client = FakeExa(make_response(content))
 
     first_summary = run_pilot(client, [movie], output_dir)
@@ -227,3 +307,361 @@ def test_completed_research_is_skipped_on_rerun(tmp_path):
     attempts = list(movie_dir.glob("attempt_*"))
 
     assert len(attempts) == 1
+
+
+def test_failed_research_is_eligible_for_retry(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    movie = make_movie()
+    output_dir = tmp_path / "research"
+
+    # First request fails.
+    failing_client = FakeExa(RuntimeError("Exa request failed"))
+
+    first_summary = run_pilot(failing_client, [movie], output_dir)
+
+    assert first_summary["failed"] == 1
+
+    # Second request should retry the same movie.
+    successful_client = FakeExa(make_response({"observations": []}))
+
+    second_summary = run_pilot(successful_client, [movie], output_dir)
+
+    assert second_summary["completed"] == 1
+    assert len(successful_client.calls) == 1
+
+    # Both research attempts must remain preserved.
+    movie_dir = output_dir / movie.imdb_id
+    attempts = list(movie_dir.glob("attempt_*"))
+
+    assert len(attempts) == 2
+
+def test_metric_outcomes_are_recorded_independently(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    movie = make_movie()
+    output_dir = tmp_path / "research"
+
+    content = {
+        "observations": [make_budget_observation()]
+    }
+
+    client = FakeExa(make_response(content))
+
+    summary = run_pilot(client, [movie], output_dir)
+
+    assert summary["completed"] == 1
+
+    records = read_attempt_records(output_dir, movie.imdb_id)
+
+    assert len(records) == 1
+
+    statuses = get_metric_statuses(records[0])
+
+    assert statuses == {
+        "production_budget": "found",
+        "worldwide_gross": "not_found",
+    }
+
+    assert len(records[0]["observations"]) == 1
+
+def test_only_missing_metric_is_researched_on_rerun(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    movie = make_movie()
+    output_dir = tmp_path / "research"
+
+    client = FakeExa(
+        make_response({
+            "observations": [make_budget_observation()]
+        })
+    )
+
+    first_summary = run_pilot(client, [movie], output_dir)
+
+    assert first_summary["completed"] == 1
+
+    # The second response supplies the previously missing gross.
+    client.responses.append(
+        make_response({
+            "observations": [make_gross_observation()]
+        })
+    )
+
+    second_summary = run_pilot(client, [movie], output_dir)
+
+    assert second_summary["completed"] == 1
+    assert len(client.calls) == 2
+
+    # The second request must specifically target worldwide gross.
+    second_query = client.calls[1]["query"].casefold()
+
+    assert "worldwide" in second_query
+    assert "gross" in second_query
+    assert "production budget" not in second_query
+
+    records = read_attempt_records(output_dir, movie.imdb_id)
+
+    assert len(records) == 2
+
+    # The original budget observation must remain preserved.
+    assert records[0]["observations"][0]["financial_metric"] == (
+        "production_budget"
+    )
+
+    # The second attempt should only contain the gross outcome.
+    assert get_metric_statuses(records[1]) == {
+        "worldwide_gross": "found",
+    }
+
+def test_both_missing_metrics_are_researched_on_rerun(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    movie = make_movie()
+    output_dir = tmp_path / "research"
+
+    client = FakeExa(
+        make_response({"observations": []})
+    )
+
+    first_summary = run_pilot(client, [movie], output_dir)
+
+    assert first_summary["completed"] == 1
+
+    client.responses.append(
+        make_response({
+            "observations": [
+                make_budget_observation(),
+                make_gross_observation(),
+            ]
+        })
+    )
+
+    second_summary = run_pilot(client, [movie], output_dir)
+
+    assert second_summary["completed"] == 1
+    assert len(client.calls) == 2
+
+    # The second request must target both metrics.
+    second_query = client.calls[1]["query"].casefold()
+
+    assert "production budget" in second_query
+    assert "worldwide" in second_query
+    assert "gross" in second_query
+
+    records = read_attempt_records(output_dir, movie.imdb_id)
+
+    assert len(records) == 2
+
+    assert get_metric_statuses(records[0]) == {
+        "production_budget": "not_found",
+        "worldwide_gross": "not_found",
+    }
+
+    assert get_metric_statuses(records[1]) == {
+        "production_budget": "found",
+        "worldwide_gross": "found",
+    }
+
+def test_failed_metric_research_does_not_erase_found_metric(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    movie = make_movie()
+    output_dir = tmp_path / "research"
+
+    client = FakeExa(
+        make_response({
+            "observations": [make_budget_observation()]
+        })
+    )
+
+    first_summary = run_pilot(client, [movie], output_dir)
+
+    assert first_summary["completed"] == 1
+
+    # The follow-up request for worldwide gross fails.
+    client.responses.append(
+        RuntimeError("Exa request failed")
+    )
+
+    second_summary = run_pilot(client, [movie], output_dir)
+
+    assert second_summary["failed"] == 1
+    assert len(client.calls) == 2
+
+    records = read_attempt_records(output_dir, movie.imdb_id)
+
+    assert len(records) == 2
+
+    # Original budget result remains intact.
+    assert records[0]["observations"][0]["financial_metric"] == (
+        "production_budget"
+    )
+
+    assert get_metric_statuses(records[0]) == {
+        "production_budget": "found",
+        "worldwide_gross": "not_found",
+    }
+
+    # The failed follow-up must not overwrite the original outcome.
+    assert get_metric_statuses(records[1]) == {
+        "worldwide_gross": "failed",
+    }
+
+
+def test_metric_becomes_consistently_not_found_after_three_attempts(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    movie = make_movie()
+    output_dir = tmp_path / "research"
+
+    client = FakeExa(make_response({"observations": []}))
+
+    # First unsuccessful attempt.
+    first = run_pilot(client, [movie], output_dir)
+    assert first["completed"] == 1
+
+    # Second unsuccessful attempt.
+    client.responses.append(make_response({"observations": []}))
+    second = run_pilot(client, [movie], output_dir)
+    assert second["completed"] == 1
+
+    # Third unsuccessful attempt reaches the threshold.
+    client.responses.append(make_response({"observations": []}))
+    third = run_pilot(client, [movie], output_dir)
+    assert third["completed"] == 1
+
+    records = read_attempt_records(output_dir, movie.imdb_id)
+
+    assert len(records) == 3
+
+    assert get_metric_statuses(records[0]) == {
+        "production_budget": "not_found",
+        "worldwide_gross": "not_found",
+    }
+
+    assert get_metric_statuses(records[1]) == {
+        "production_budget": "not_found",
+        "worldwide_gross": "not_found",
+    }
+
+    assert get_metric_statuses(records[2]) == {
+        "production_budget": "consistently_not_found",
+        "worldwide_gross": "consistently_not_found",
+    }
+
+    # Both metrics are terminal, so another normal run should skip.
+    fourth = run_pilot(client, [movie], output_dir)
+
+    assert fourth["skipped_existing"] == 1
+    assert len(client.calls) == 3
+
+
+def test_failed_attempt_does_not_count_toward_not_found_threshold(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    movie = make_movie()
+    output_dir = tmp_path / "research"
+
+    client = FakeExa(make_response({"observations": []}))
+
+    # First completed attempt: both metrics not found.
+    first = run_pilot(client, [movie], output_dir)
+    assert first["completed"] == 1
+
+    # Second attempt fails. It must not count toward the threshold.
+    client.responses.append(RuntimeError("Exa request failed"))
+
+    second = run_pilot(client, [movie], output_dir)
+    assert second["failed"] == 1
+
+    # Third attempt is only the second completed not_found attempt.
+    client.responses.append(make_response({"observations": []}))
+
+    third = run_pilot(client, [movie], output_dir)
+    assert third["completed"] == 1
+
+    records = read_attempt_records(output_dir, movie.imdb_id)
+
+    assert len(records) == 3
+
+    assert get_metric_statuses(records[0]) == {
+        "production_budget": "not_found",
+        "worldwide_gross": "not_found",
+    }
+
+    assert records[1]["status"] == "failed"
+
+    assert get_metric_statuses(records[2]) == {
+        "production_budget": "not_found",
+        "worldwide_gross": "not_found",
+    }
+
+    # A fourth completed unsuccessful attempt should reach the threshold.
+    client.responses.append(make_response({"observations": []}))
+
+    fourth = run_pilot(client, [movie], output_dir)
+
+    assert fourth["completed"] == 1
+
+    records = read_attempt_records(output_dir, movie.imdb_id)
+
+    assert get_metric_statuses(records[3]) == {
+        "production_budget": "consistently_not_found",
+        "worldwide_gross": "consistently_not_found",
+    }
+
+
+def test_consistently_not_found_is_independent_between_metrics(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    movie = make_movie()
+    output_dir = tmp_path / "research"
+
+    client = FakeExa(
+        make_response({
+            "observations": [make_budget_observation()]
+        })
+    )
+
+    # First attempt finds budget but not gross.
+    first = run_pilot(client, [movie], output_dir)
+    assert first["completed"] == 1
+
+    # Three subsequent attempts search only for the missing gross.
+    for _ in range(3):
+        client.responses.append(
+            make_response({"observations": []})
+        )
+
+        summary = run_pilot(client, [movie], output_dir)
+        assert summary["completed"] == 1
+
+    records = read_attempt_records(output_dir, movie.imdb_id)
+
+    assert len(records) == 4
+
+    # The original budget result remains found.
+    assert get_metric_statuses(records[0]) == {
+        "production_budget": "found",
+        "worldwide_gross": "not_found",
+    }
+
+    # Follow-up attempts concern only worldwide gross.
+    assert get_metric_statuses(records[1]) == {
+        "worldwide_gross": "not_found",
+    }
+
+    assert get_metric_statuses(records[2]) == {
+        "worldwide_gross": "not_found",
+    }
+
+    assert get_metric_statuses(records[3]) == {
+        "worldwide_gross": "consistently_not_found",
+    }
+
+    # Both metrics are now terminal, so no further search is needed.
+    final_summary = run_pilot(client, [movie], output_dir)
+
+    assert final_summary["skipped_existing"] == 1
+    assert len(client.calls) == 4
