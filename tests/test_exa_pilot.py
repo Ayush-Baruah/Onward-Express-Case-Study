@@ -665,3 +665,130 @@ def test_consistently_not_found_is_independent_between_metrics(tmp_path):
 
     assert final_summary["skipped_existing"] == 1
     assert len(client.calls) == 4
+
+
+def test_research_movie_keeps_valid_observations_when_another_is_invalid():
+    invalid_gross = make_gross_observation()
+    invalid_gross["budget_type"] = "production"
+    invalid_gross["budget_basis"] = "gross"
+
+    result = research_movie(
+        FakeExa(make_response({
+            "observations": [make_budget_observation(), invalid_gross]
+        })),
+        make_movie(),
+    )
+
+    assert [item["financial_metric"] for item in result["observations"]] == [
+        "production_budget"
+    ]
+    assert len(result["validation_errors"]) == 1
+    error = result["validation_errors"][0]
+    assert error["observation_index"] == 1
+    assert error["financial_metric"] == "worldwide_gross"
+    assert error["error_type"] == "ValidationError"
+    assert error["raw_observation"] == invalid_gross
+
+
+def test_invalid_source_url_is_recorded_without_discarding_other_observations():
+    invalid_gross = make_gross_observation()
+    invalid_gross["source_url"] = "https://not-retrieved.example/film"
+
+    result = research_movie(
+        FakeExa(make_response({
+            "observations": [make_budget_observation(), invalid_gross]
+        })),
+        make_movie(),
+    )
+
+    assert [item["financial_metric"] for item in result["observations"]] == [
+        "production_budget"
+    ]
+    assert len(result["validation_errors"]) == 1
+    assert result["validation_errors"][0]["observation_index"] == 1
+    assert result["validation_errors"][0]["financial_metric"] == "worldwide_gross"
+    assert "absent from Exa" in result["validation_errors"][0]["error"]
+
+
+def test_unattributable_invalid_observation_marks_unresolved_metric_outputs(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    malformed = {
+        "financial_metric": "unknown_metric",
+        "amount": 73_000_000,
+        "currency": "USD",
+    }
+    output_dir = tmp_path / "research"
+
+    summary = run_pilot(
+        FakeExa(make_response({"observations": [malformed]})),
+        [make_movie()],
+        output_dir,
+    )
+
+    assert summary["completed"] == 1
+    record = read_attempt_records(output_dir, make_movie().imdb_id)[0]
+    assert get_metric_statuses(record) == {
+        "production_budget": "invalid_output",
+        "worldwide_gross": "invalid_output",
+    }
+    assert len(record["validation_errors"]) == 1
+
+
+def test_invalid_output_does_not_count_toward_not_found_threshold(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    movie = make_movie()
+    output_dir = tmp_path / "research"
+    invalid_gross = make_gross_observation()
+    invalid_gross["budget_type"] = "production"
+    invalid_gross["budget_basis"] = "gross"
+
+    client = FakeExa(make_response({
+        "observations": [make_budget_observation(), invalid_gross]
+    }))
+
+    first = run_pilot(client, [movie], output_dir)
+    assert first["completed"] == 1
+
+    first_record = read_attempt_records(output_dir, movie.imdb_id)[0]
+    assert get_metric_statuses(first_record) == {
+        "production_budget": "found",
+        "worldwide_gross": "invalid_output",
+    }
+
+    # Only the unresolved gross is researched again. A genuine empty result
+    # should be its first not_found attempt, not its second.
+    client.responses.append(make_response({"observations": []}))
+    second = run_pilot(client, [movie], output_dir)
+
+    assert second["completed"] == 1
+    assert "worldwide box-office gross" in client.calls[1]["query"]
+    second_record = read_attempt_records(output_dir, movie.imdb_id)[1]
+    assert get_metric_statuses(second_record) == {
+        "worldwide_gross": "not_found",
+    }
+
+
+def test_valid_observation_wins_over_invalid_observation_for_same_metric(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    movie = make_movie()
+    output_dir = tmp_path / "research"
+    invalid_budget = make_budget_observation()
+    invalid_budget["budget_type"] = None
+
+    client = FakeExa(make_response({
+        "observations": [invalid_budget, make_budget_observation()]
+    }))
+
+    summary = run_pilot(client, [movie], output_dir)
+
+    assert summary["completed"] == 1
+    record = read_attempt_records(output_dir, movie.imdb_id)[0]
+    assert get_metric_statuses(record) == {
+        "production_budget": "found",
+        "worldwide_gross": "not_found",
+    }
+    assert len(record["observations"]) == 1
+    assert len(record["validation_errors"]) == 1
