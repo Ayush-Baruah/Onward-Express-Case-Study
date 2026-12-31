@@ -10,9 +10,10 @@ requires-python = ">=3.13"
 dependencies = [
     "pydantic>=2.0",
     "exa-py>=2.31.0",
-    "python-dotenv>=1.0"
+    "python-dotenv>=1.0",
+    "sqlalchemy>=2.0",
+    "pymysql>=1.1"
 ]
-
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0"
@@ -24,3 +25,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = [
+    "integration: tests requiring a real MySQL database"
+]

@@ -242,3 +242,5 @@ __marimo__/
 data/input/*
 data/output/*
 .Rproj.user
+.RData
+.Rhistory

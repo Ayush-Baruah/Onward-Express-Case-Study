@@ -1,0 +1,370 @@
+
+from datetime import date, datetime, timezone
+from decimal import Decimal
+
+from sqlalchemy import (
+    Date,
+    DateTime,
+    Enum,
+    Float,
+    ForeignKey,
+    Integer,
+    JSON,
+    Numeric,
+    String,
+)
+from sqlalchemy.orm import (
+    DeclarativeBase,
+    Mapped,
+    mapped_column,
+    relationship,
+)
+from sqlalchemy.types import TypeDecorator
+
+
+# ============================================================
+# Declarative Base
+# ============================================================
+
+class Base(DeclarativeBase):
+    pass
+
+
+# ============================================================
+# UTC-Aware DateTime Type
+# ============================================================
+
+class UTCDateTime(TypeDecorator):
+    """
+    Store timestamps as UTC in MySQL DATETIME columns.
+
+    MySQL DATETIME does not retain timezone information.
+    This type normalizes incoming timestamps to UTC and
+    restores UTC timezone information when reading them.
+    """
+
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("Timestamp must be timezone-aware")
+
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+
+        return value.replace(tzinfo=timezone.utc)
+
+
+# ============================================================
+# Movie
+# ============================================================
+
+class Movie(Base):
+    __tablename__ = "movie"
+
+    imdb_id: Mapped[str] = mapped_column(
+        String(20),
+        primary_key=True,
+    )
+
+    title: Mapped[str] = mapped_column(
+        String(512),
+        nullable=False,
+    )
+
+    release_year: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    genres: Mapped[list[str]] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False,
+    )
+
+    interests: Mapped[list[str]] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False,
+    )
+
+    primary_genre: Mapped[str | None] = mapped_column(
+        String(50),
+        nullable=True,
+    )
+
+    budget_claims: Mapped[list["BudgetClaim"]] = relationship(
+        back_populates="movie",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    research_outcomes: Mapped[list["ResearchOutcome"]] = relationship(
+        back_populates="movie",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+# ============================================================
+# Source
+# ============================================================
+
+class Source(Base):
+    __tablename__ = "source"
+
+    source_id: Mapped[str] = mapped_column(
+        String(255),
+        primary_key=True,
+    )
+
+    source_name: Mapped[str] = mapped_column(
+        String(512),
+        nullable=False,
+    )
+
+    source_author: Mapped[str] = mapped_column(
+        String(512),
+        nullable=False,
+    )
+
+    source_url: Mapped[str] = mapped_column(
+        String(2048),
+        nullable=False,
+    )
+
+    source_type: Mapped[str] = mapped_column(
+        Enum(
+            "official_source",
+            "trade_publication",
+            "industry_database",
+            "news_publication",
+            "financial_filing",
+            "interview",
+            "academic_source",
+            "aggregator",
+            "unknown",
+            name="source_type_enum",
+        ),
+        nullable=False,
+    )
+
+    source_reliability: Mapped[str] = mapped_column(
+        Enum(
+            "high",
+            "medium",
+            "low",
+            "unknown",
+            name="reliability_level_enum",
+        ),
+        default="unknown",
+        nullable=False,
+    )
+
+    budget_claim_sources: Mapped[list["BudgetClaimSource"]] = relationship(
+        back_populates="source",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+# ============================================================
+# Budget Claim
+# ============================================================
+
+class BudgetClaim(Base):
+    __tablename__ = "budget_claim"
+
+    claim_id: Mapped[str] = mapped_column(
+        String(255),
+        primary_key=True,
+    )
+
+    imdb_id: Mapped[str] = mapped_column(
+        String(20),
+        ForeignKey("movie.imdb_id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    financial_metric: Mapped[str] = mapped_column(
+        Enum(
+            "production_budget",
+            "worldwide_gross",
+            name="financial_metric_enum",
+        ),
+        nullable=False,
+    )
+
+    amount: Mapped[Decimal] = mapped_column(
+        Numeric(20, 4),
+        nullable=False,
+    )
+
+    currency: Mapped[str] = mapped_column(
+        String(3),
+        nullable=False,
+    )
+
+    budget_type: Mapped[str | None] = mapped_column(
+        Enum(
+            "production",
+            "marketing",
+            "distribution",
+            "acquisition",
+            "total",
+            name="budget_type_enum",
+        ),
+        nullable=True,
+    )
+
+    budget_basis: Mapped[str | None] = mapped_column(
+        Enum(
+            "gross",
+            "net",
+            "unspecified",
+            name="budget_basis_enum",
+        ),
+        nullable=True,
+    )
+
+    total_scope: Mapped[list[str] | None] = mapped_column(
+        JSON,
+        nullable=True,
+    )
+
+    claim_confidence: Mapped[str] = mapped_column(
+        Enum(
+            "high",
+            "medium",
+            "low",
+            "unknown",
+            name="claim_confidence_enum",
+        ),
+        nullable=False,
+    )
+
+    confidence_score: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+    )
+
+    verification_status: Mapped[str] = mapped_column(
+        Enum(
+            "verified",
+            "unverified",
+            "contested",
+            name="verification_status_enum",
+        ),
+        nullable=False,
+    )
+
+    movie: Mapped["Movie"] = relationship(
+        back_populates="budget_claims",
+    )
+
+    budget_claim_sources: Mapped[list["BudgetClaimSource"]] = relationship(
+        back_populates="budget_claim",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+# ============================================================
+# Budget Claim <--> Source Junction
+# ============================================================
+
+class BudgetClaimSource(Base):
+    __tablename__ = "budget_claim_source"
+
+    claim_id: Mapped[str] = mapped_column(
+        String(255),
+        ForeignKey("budget_claim.claim_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
+    source_id: Mapped[str] = mapped_column(
+        String(255),
+        ForeignKey("source.source_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
+    evidence_quote: Mapped[str] = mapped_column(
+        String(4096),
+        nullable=False,
+    )
+
+    published_date: Mapped[date | None] = mapped_column(
+        Date,
+        nullable=True,
+    )
+
+    budget_claim: Mapped["BudgetClaim"] = relationship(
+        back_populates="budget_claim_sources",
+    )
+
+    source: Mapped["Source"] = relationship(
+        back_populates="budget_claim_sources",
+    )
+
+
+# ============================================================
+# Research Outcome
+# ============================================================
+
+class ResearchOutcome(Base):
+    __tablename__ = "research_outcome"
+
+    attempt_id: Mapped[str] = mapped_column(
+        String(255),
+        primary_key=True,
+    )
+
+    imdb_id: Mapped[str] = mapped_column(
+        String(20),
+        ForeignKey("movie.imdb_id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    financial_metric: Mapped[str] = mapped_column(
+        Enum(
+            "production_budget",
+            "worldwide_gross",
+            name="research_financial_metric_enum",
+        ),
+        nullable=False,
+    )
+
+    status: Mapped[str] = mapped_column(
+        Enum(
+            "found",
+            "not_found",
+            "failed",
+            "consistently_not_found",
+            name="research_status_enum",
+        ),
+        nullable=False,
+    )
+
+    searched_at: Mapped[datetime] = mapped_column(
+        UTCDateTime(),
+        nullable=False,
+    )
+
+    notes: Mapped[str | None] = mapped_column(
+        String(4096),
+        nullable=True,
+    )
+
+    movie: Mapped["Movie"] = relationship(
+        back_populates="research_outcomes",
+    )

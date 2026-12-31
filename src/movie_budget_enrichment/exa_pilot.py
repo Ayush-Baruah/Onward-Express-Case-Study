@@ -336,6 +336,13 @@ def research_movie(
                         f"{observation.financial_metric}"
                     )
 
+                if observation.financial_metric == "worldwide_gross":
+                    observation = observation.model_copy(update={
+                        "budget_type": None,
+                        "budget_basis": None,
+                        "total_scope": None,
+                    })
+
                 source_key = _normalise_url(str(observation.source_url))
                 if source_key not in retrieved:
                     raise ValueError(

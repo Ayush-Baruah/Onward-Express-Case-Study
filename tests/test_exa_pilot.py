@@ -849,3 +849,44 @@ def test_valid_observation_wins_over_invalid_observation_for_same_metric(tmp_pat
 
     assert len(record["observations"]) == 1
     assert len(record["validation_errors"]) == 1
+
+def test_research_movie_normalizes_worldwide_gross_budget_fields():
+    gross = make_gross_observation()
+    gross.update({
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": ["production"],
+    })
+
+    result = research_movie(
+        FakeExa(make_response({"observations": [gross]})),
+        make_movie(),
+    )
+
+    assert len(result["observations"]) == 1
+
+    observation = result["observations"][0]
+
+    assert observation["financial_metric"] == "worldwide_gross"
+    assert observation["amount"] == "73000000"
+    assert observation["budget_type"] is None
+    assert observation["budget_basis"] is None
+    assert observation["total_scope"] is None
+
+
+def test_research_movie_preserves_production_budget_fields():
+    result = research_movie(
+        FakeExa(make_response({
+            "observations": [make_budget_observation()]
+        })),
+        make_movie(),
+    )
+
+    assert len(result["observations"]) == 1
+
+    observation = result["observations"][0]
+
+    assert observation["financial_metric"] == "production_budget"
+    assert observation["budget_type"] == "production"
+    assert observation["budget_basis"] == "unspecified"
+    assert observation["total_scope"] is None
