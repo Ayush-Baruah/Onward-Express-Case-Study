@@ -25,11 +25,17 @@ def make_movie():
     )
 
 
-def make_response(content):
+def make_response(
+    content,
+    *,
+    author="Reporter Name",
+    published_date=None,
+):
     result = SimpleNamespace(
         url="https://example.com/film",
         title="Film financial details",
-        author="Reporter Name",
+        author=author,
+        published_date=published_date,
         highlights=[
             "The film had a production budget of $25 million.",
             "Its worldwide box office gross was $73 million.",
@@ -262,6 +268,51 @@ def test_single_search_returns_multiple_observations():
     assert len(result["observations"]) == 2
     assert result["observations"][0]["source_author"] == "Reporter Name"
     assert result["observations"][0]["quote_found_in_highlights"] is True
+
+
+def test_research_movie_extracts_exa_publication_date():
+    result = research_movie(
+        FakeExa(make_response(
+            {"observations": [make_budget_observation()]},
+            published_date="2016-11-04T12:30:00Z",
+        )),
+        make_movie(),
+    )
+
+    observation = result["observations"][0]
+
+    assert observation["source_author"] == "Reporter Name"
+    assert observation["published_date"] == "2016-11-04"
+
+
+def test_research_movie_separates_timestamp_appended_to_author():
+    result = research_movie(
+        FakeExa(make_response(
+            {"observations": [make_budget_observation()]},
+            author="Jeremy Kay 2017-02-17T18:24:00+00:00",
+        )),
+        make_movie(),
+    )
+
+    observation = result["observations"][0]
+
+    assert observation["source_author"] == "Jeremy Kay"
+    assert observation["published_date"] == "2017-02-17"
+
+
+def test_research_movie_leaves_missing_publication_date_null():
+    result = research_movie(
+        FakeExa(make_response(
+            {"observations": [make_budget_observation()]},
+            published_date=None,
+        )),
+        make_movie(),
+    )
+
+    observation = result["observations"][0]
+
+    assert observation["source_author"] == "Reporter Name"
+    assert observation["published_date"] is None
 
 
 def test_source_url_not_returned_by_exa_is_recorded_as_validation_error():
