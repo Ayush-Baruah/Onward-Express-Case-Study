@@ -82,7 +82,7 @@ def test_database_failure_rolls_back_every_movie_in_current_batch(
     movies = [make_movie(imdb_id) for imdb_id in imdb_ids]
     session_factory = sessionmaker(bind=mysql_engine)
 
-    def research_movie(movie):
+    def research_movie(movie, pending_metrics):
         return {
             "imdb_id": movie.imdb_id,
             "title": movie.title,
