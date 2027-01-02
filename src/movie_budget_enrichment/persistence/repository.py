@@ -231,6 +231,7 @@ def _merge_associations(
         session.add(OrmBudgetClaimSourceEvidence(
             claim_id=mapped.claim_evidence.claim_id,
             evidence_id=mapped.claim_evidence.evidence_id,
+            source_id=mapped.source.source_id,
         ))
 
 

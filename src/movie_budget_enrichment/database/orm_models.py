@@ -8,10 +8,12 @@ from sqlalchemy import (
     Enum,
     Float,
     ForeignKey,
+    ForeignKeyConstraint,
     Integer,
     JSON,
     Numeric,
     String,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import (
     DeclarativeBase,
@@ -195,6 +197,10 @@ class Source(Base):
 class Evidence(Base):
     __tablename__ = "evidence"
 
+    __table_args__ = (
+        UniqueConstraint("evidence_id", "source_id"),
+    )
+
     evidence_id: Mapped[str] = mapped_column(
         String(255),
         primary_key=True,
@@ -374,8 +380,25 @@ class BudgetClaimSourceEvidence(Base):
 
     evidence_id: Mapped[str] = mapped_column(
         String(255),
-        ForeignKey("evidence.evidence_id", ondelete="CASCADE"),
         primary_key=True,
+    )
+
+    source_id: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["claim_id", "source_id"],
+            ["budget_claim_source.claim_id", "budget_claim_source.source_id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["evidence_id", "source_id"],
+            ["evidence.evidence_id", "evidence.source_id"],
+            ondelete="CASCADE",
+        ),
     )
 
     budget_claim: Mapped["BudgetClaim"] = relationship(

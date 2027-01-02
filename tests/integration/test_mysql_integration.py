@@ -76,6 +76,7 @@ def test_mysql_persists_and_retrieves_all_models(mysql_session):
     evidence_association = BudgetClaimSourceEvidence(
         claim_id=claim_id,
         evidence_id=evidence.evidence_id,
+        source_id=source_id,
     )
 
     research = ResearchOutcome(
@@ -426,6 +427,7 @@ def test_mysql_enforces_composite_primary_key(mysql_session):
         published_date=date(2026, 12, 31),
     )
     evidence_association = BudgetClaimSourceEvidence(
+        source_id=source_id,
         claim_id=claim_id,
         evidence_id=evidence.evidence_id,
     )
@@ -435,6 +437,7 @@ def test_mysql_enforces_composite_primary_key(mysql_session):
     with pytest.raises(IntegrityError):
         mysql_session.execute(
             insert(BudgetClaimSourceEvidence).values(
+                source_id=source_id,
                 claim_id=claim_id,
                 evidence_id=evidence.evidence_id,
             )

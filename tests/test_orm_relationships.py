@@ -6,6 +6,7 @@ import pytest
 
 from sqlalchemy import create_engine, event, select, func
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from movie_budget_enrichment.database.orm_models import (
     Base,
@@ -90,8 +91,9 @@ def create_movie_graph(session):
     )
 
     evidence_association = BudgetClaimSourceEvidence(
-        claim_id="claim_001",
-        evidence_id="evidence_001",
+        claim_id=claim.claim_id,
+        evidence_id=evidence.evidence_id,
+        source_id=source.source_id,
     )
 
     session.add_all([
@@ -198,6 +200,7 @@ def test_claim_can_have_multiple_evidence_records(session):
     association = BudgetClaimSourceEvidence(
         claim_id=claim.claim_id,
         evidence_id=evidence.evidence_id,
+        source_id=source.source_id,
     )
     session.add_all([evidence, association])
     session.commit()
@@ -205,6 +208,39 @@ def test_claim_can_have_multiple_evidence_records(session):
 
     assert len(claim.budget_claim_source_evidence) == 2
 
+def test_claim_cannot_be_associated_with_evidence_from_unlinked_source(session):
+    _, _, claim, _, _ = create_movie_graph(session)
+
+    unrelated_source = Source(
+        source_id="source_002",
+        source_publisher="Unrelated Publication",
+        source_author="Unrelated Author",
+        source_url="https://example.com/unrelated",
+        source_type="news_publication",
+        source_reliability="medium",
+    )
+
+    unrelated_evidence = Evidence(
+        evidence_id="evidence_002",
+        source_id=unrelated_source.source_id,
+        evidence_quote="This evidence belongs to an unrelated source.",
+    )
+
+    invalid_association = BudgetClaimSourceEvidence(
+        claim_id=claim.claim_id,
+        evidence_id=unrelated_evidence.evidence_id,
+    )
+
+    session.add_all([
+        unrelated_source,
+        unrelated_evidence,
+        invalid_association,
+    ])
+
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+    session.rollback()
 
 def test_deleting_movie_cascades_to_claims_and_research(session):
     movie, _, _, _, _ = create_movie_graph(session)
