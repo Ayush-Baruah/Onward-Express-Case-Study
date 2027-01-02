@@ -10,6 +10,7 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from pydantic import ValidationError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from movie_budget_enrichment.database.orm_models import (
@@ -52,6 +53,44 @@ class PilotPersistenceSummary:
     def __post_init__(self) -> None:
         if self.mapping_errors is None:
             self.mapping_errors = []
+
+
+
+
+TERMINAL_RESEARCH_STATUSES = frozenset({
+    "found",
+    "not_found",
+    "consistently_not_found",
+})
+
+
+def load_terminal_metrics(
+    session: Session,
+    imdb_ids: list[str],
+) -> dict[str, set[str]]:
+    """Return terminally completed financial metrics for the requested movies.
+
+    Failed and invalid_output outcomes are intentionally excluded so those
+    metrics remain eligible for research on the next run.
+    """
+    completed = {imdb_id: set() for imdb_id in imdb_ids}
+    if not imdb_ids:
+        return completed
+
+    rows = session.execute(
+        select(
+            OrmResearchOutcome.imdb_id,
+            OrmResearchOutcome.financial_metric,
+        ).where(
+            OrmResearchOutcome.imdb_id.in_(imdb_ids),
+            OrmResearchOutcome.status.in_(TERMINAL_RESEARCH_STATUSES),
+        )
+    )
+
+    for imdb_id, financial_metric in rows:
+        completed[imdb_id].add(financial_metric)
+
+    return completed
 
 
 def _normalise_url(url: str) -> str:
