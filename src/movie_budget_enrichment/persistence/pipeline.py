@@ -89,7 +89,11 @@ def load_candidate_population(csv_path: Path) -> list[CandidateMovie]:
                 "release_year": int(row["release_year"]),
                 "genres": _parse_array(row.get("genres"), "genres"),
                 "interests": _parse_array(row.get("interests"), "interests"),
-                "primary_genre": row.get("primary_genre") or None,
+                "primary_genre": (
+                    None
+                    if _is_missing(row.get("primary_genre"))
+                    else row.get("primary_genre")
+                ),
             })
             missing_metrics = frozenset(
                 metric
