@@ -31,7 +31,7 @@ def persist_movie_records(session, records):
 def test_completed_batches_remain_committed_when_later_research_fails(
     mysql_engine,
 ):
-    suffix = uuid4().hex[:7]
+    suffix = str(int(uuid4().hex[:8], 16) % 1_000_000).zfill(6)
     imdb_ids = [f"tt{suffix}{index}" for index in range(3)]
     movies = [make_movie(imdb_id) for imdb_id in imdb_ids]
     session_factory = sessionmaker(bind=mysql_engine)
