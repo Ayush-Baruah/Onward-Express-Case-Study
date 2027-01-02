@@ -22,6 +22,12 @@ class FakeSession:
         self.commit = Mock()
         self.rollback = Mock()
 
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        return False
+
 
 def test_researches_entire_batch_before_opening_database_session():
     movies = [make_movie("tt0000001"), make_movie("tt0000002")]
