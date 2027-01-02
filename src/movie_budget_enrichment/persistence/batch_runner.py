@@ -38,16 +38,21 @@ def run_batches(
         Callable[[list[Movie]], Mapping[str, set[str] | frozenset[str]]]
         | None
     ) = None,
+    candidate_missing_metrics: (
+        Callable[[Movie], set[str] | frozenset[str]] | None
+    ) = None,
     batch_size: int = 2,
 ) -> None:
     """
     Research and persist movies in atomic, independently committed batches.
 
-    When supplied, load_terminal_metrics reads the existing checkpoint for the
-    batch before research starts. Only metrics without a terminal outcome are
-    passed to research_movie. The callback should use a short-lived read-only
-    session; no write transaction is opened until all research in the batch
-    has completed.
+    When supplied, candidate_missing_metrics identifies metrics absent from
+    the source candidate record. When supplied, load_terminal_metrics reads
+    the existing checkpoint for the batch before research starts. Only metrics
+    both missing from the candidate and without a terminal database outcome
+    are passed to research_movie. The checkpoint callback should use a
+    short-lived read-only session; no write transaction is opened until all
+    research in the batch has completed.
 
     A metric is terminal only after found, not_found, or
     consistently_not_found. failed and invalid_output outcomes are deliberately
@@ -72,7 +77,19 @@ def run_batches(
             terminal = frozenset(
                 terminal_by_movie.get(movie.imdb_id, set())
             )
-            pending_metrics = REQUIRED_FINANCIAL_METRICS - terminal
+            candidate_missing = (
+                frozenset(candidate_missing_metrics(movie))
+                if candidate_missing_metrics is not None
+                else REQUIRED_FINANCIAL_METRICS
+            )
+            unexpected_metrics = candidate_missing - REQUIRED_FINANCIAL_METRICS
+            if unexpected_metrics:
+                raise ValueError(
+                    "candidate_missing_metrics returned unsupported metrics: "
+                    f"{sorted(unexpected_metrics)}"
+                )
+
+            pending_metrics = candidate_missing - terminal
             if not pending_metrics:
                 continue
             results.append(research_movie(movie, frozenset(pending_metrics)))
