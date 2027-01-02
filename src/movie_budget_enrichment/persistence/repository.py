@@ -311,7 +311,7 @@ def persist_pilot_output(session: Session, output_dir: Path) -> PilotPersistence
                     financial_metric=financial_metric,
                     status=status,
                     searched_at=searched_at,
-                    notes=record.get("error") if status == "failed" else None,
+                    notes=(\n                        record.get("error")\n                        if status in {"failed", "invalid_output"}\n                        else None\n                    ),
                 ))
                 summary.outcomes += 1
 
