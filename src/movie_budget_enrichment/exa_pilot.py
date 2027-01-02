@@ -409,9 +409,11 @@ def research_movie(
                         "manually inspect the source page."
                     )
 
+                source_author, published_date = _source_metadata(source_result)
                 observations.append({
                     **observation.model_dump(mode="json"),
-                    "source_author": getattr(source_result, "author", None),
+                    "source_author": source_author,
+                    "published_date": published_date,
                     "retrieved_title": getattr(source_result, "title", None),
                     "quote_found_in_highlights": quote_found,
                 })
