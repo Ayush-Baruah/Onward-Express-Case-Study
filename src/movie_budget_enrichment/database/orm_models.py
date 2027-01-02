@@ -8,10 +8,12 @@ from sqlalchemy import (
     Enum,
     Float,
     ForeignKey,
+    ForeignKeyConstraint,
     Integer,
     JSON,
     Numeric,
     String,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import (
     DeclarativeBase,
@@ -126,14 +128,19 @@ class Source(Base):
         primary_key=True,
     )
 
-    source_name: Mapped[str] = mapped_column(
+    source_publisher: Mapped[str] = mapped_column(
         String(512),
         nullable=False,
     )
 
-    source_author: Mapped[str] = mapped_column(
+    source_author: Mapped[str | None] = mapped_column(
         String(512),
-        nullable=False,
+        nullable=True,
+    )
+
+    source_article_title: Mapped[str | None] = mapped_column(
+        String(1024),
+        nullable=True,
     )
 
     source_url: Mapped[str] = mapped_column(
@@ -154,6 +161,7 @@ class Source(Base):
             "unknown",
             name="source_type_enum",
         ),
+        default="unknown",
         nullable=False,
     )
 
@@ -171,6 +179,56 @@ class Source(Base):
 
     budget_claim_sources: Mapped[list["BudgetClaimSource"]] = relationship(
         back_populates="source",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    evidence: Mapped[list["Evidence"]] = relationship(
+        back_populates="source",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+# ============================================================
+# Evidence
+# ============================================================
+
+class Evidence(Base):
+    __tablename__ = "evidence"
+
+    __table_args__ = (
+        UniqueConstraint("evidence_id", "source_id"),
+    )
+
+    evidence_id: Mapped[str] = mapped_column(
+        String(255),
+        primary_key=True,
+    )
+
+    source_id: Mapped[str] = mapped_column(
+        String(255),
+        ForeignKey("source.source_id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    evidence_quote: Mapped[str] = mapped_column(
+        String(4096),
+        nullable=False,
+    )
+
+    published_date: Mapped[date | None] = mapped_column(
+        Date,
+        nullable=True,
+    )
+
+    source: Mapped["Source"] = relationship(
+        back_populates="evidence",
+    )
+
+    budget_claim_source_evidence: Mapped[list["BudgetClaimSourceEvidence"]] = relationship(
+        back_populates="evidence",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
@@ -241,7 +299,7 @@ class BudgetClaim(Base):
         nullable=True,
     )
 
-    claim_confidence: Mapped[str] = mapped_column(
+    claim_confidence: Mapped[str | None] = mapped_column(
         Enum(
             "high",
             "medium",
@@ -249,22 +307,17 @@ class BudgetClaim(Base):
             "unknown",
             name="claim_confidence_enum",
         ),
-        nullable=False,
+        nullable=True,
     )
 
-    confidence_score: Mapped[float] = mapped_column(
-        Float,
-        nullable=False,
-    )
-
-    verification_status: Mapped[str] = mapped_column(
+    verification_status: Mapped[str | None] = mapped_column(
         Enum(
             "verified",
             "unverified",
             "contested",
             name="verification_status_enum",
         ),
-        nullable=False,
+        nullable=True,
     )
 
     movie: Mapped["Movie"] = relationship(
@@ -272,6 +325,12 @@ class BudgetClaim(Base):
     )
 
     budget_claim_sources: Mapped[list["BudgetClaimSource"]] = relationship(
+        back_populates="budget_claim",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+    budget_claim_source_evidence: Mapped[list["BudgetClaimSourceEvidence"]] = relationship(
         back_populates="budget_claim",
         cascade="all, delete-orphan",
         passive_deletes=True,
@@ -297,22 +356,57 @@ class BudgetClaimSource(Base):
         primary_key=True,
     )
 
-    evidence_quote: Mapped[str] = mapped_column(
-        String(4096),
-        nullable=False,
-    )
-
-    published_date: Mapped[date | None] = mapped_column(
-        Date,
-        nullable=True,
-    )
-
     budget_claim: Mapped["BudgetClaim"] = relationship(
         back_populates="budget_claim_sources",
     )
 
     source: Mapped["Source"] = relationship(
         back_populates="budget_claim_sources",
+    )
+
+
+# ============================================================
+# Budget Claim <--> Evidence Junction
+# ============================================================
+
+class BudgetClaimSourceEvidence(Base):
+    __tablename__ = "budget_claim_source_evidence"
+
+    claim_id: Mapped[str] = mapped_column(
+        String(255),
+        ForeignKey("budget_claim.claim_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
+    evidence_id: Mapped[str] = mapped_column(
+        String(255),
+        primary_key=True,
+    )
+
+    source_id: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["claim_id", "source_id"],
+            ["budget_claim_source.claim_id", "budget_claim_source.source_id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["evidence_id", "source_id"],
+            ["evidence.evidence_id", "evidence.source_id"],
+            ondelete="CASCADE",
+        ),
+    )
+
+    budget_claim: Mapped["BudgetClaim"] = relationship(
+        back_populates="budget_claim_source_evidence",
+    )
+
+    evidence: Mapped["Evidence"] = relationship(
+        back_populates="budget_claim_source_evidence",
     )
 
 
@@ -342,6 +436,7 @@ class ResearchOutcome(Base):
             name="research_financial_metric_enum",
         ),
         nullable=False,
+        primary_key=True,
     )
 
     status: Mapped[str] = mapped_column(
@@ -349,6 +444,7 @@ class ResearchOutcome(Base):
             "found",
             "not_found",
             "failed",
+            "invalid_output",
             "consistently_not_found",
             name="research_status_enum",
         ),
