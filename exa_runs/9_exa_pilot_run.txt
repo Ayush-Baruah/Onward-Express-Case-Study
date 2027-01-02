@@ -1,0 +1,1350 @@
+Doctor Strange
+{
+  "attempt_id": "ff1d7712-b960-4c5f-b0d7-722ca4c8267d",
+  "imdb_id": "tt1211837",
+  "title": "Doctor Strange",
+  "release_year": 2016,
+  "genres": [
+    "Action",
+    "Adventure",
+    "Fantasy",
+    "Sci-Fi"
+  ],
+  "interests": [
+    "Marvel",
+    "Superhero",
+    "Supernatural Fantasy",
+    "Action",
+    "Adventure",
+    "Fantasy",
+    "Sci-Fi"
+  ],
+  "primary_genre": null,
+  "searched_at": "2027-01-02T09:07:54.088837+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget",
+    "worldwide_gross"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "165000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Hollywood Reporter",
+      "source_url": "https://www.hollywoodreporter.com/movies/movie-news/weekend-box-office-doctor-strange-opens-spellbinding-85m-us-hits-325m-globally-944503/",
+      "evidence_quote": "Doctor Strange cost $165 million to produce and is the first movie to play in more than 1,000 Imax theaters",
+      "source_author": "Pamela McClintock",
+      "published_date": "2016-11-06",
+      "retrieved_title": "Benedict Cumberbatch's 'Doctor Strange' Opens to Huge $85M: Box Office",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "165000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt1211837/",
+      "evidence_quote": "Budget: $165,000,000",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Doctor Strange - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "165000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Variety",
+      "source_url": "https://variety.com/2016/film/news/doctor-strange-marvel-box-office-1201906255/",
+      "evidence_quote": "The film carries a $165 million price tag. After all, that magic doesn't come cheap.",
+      "source_author": "Brent Lang",
+      "published_date": "2016-11-01",
+      "retrieved_title": "Marvel's 'Doctor Strange' Eyes Massive Box Office Debut",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "677800000",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Wikipedia (Doctor Strange (2016 film))",
+      "source_url": "https://en.wikipedia.org/wiki/Doctor_Strange_(2016_film)",
+      "evidence_quote": "Doctor Strange grossed $232.6 million in the United States and Canada and $445.2 million in other territories, for a worldwide total of $677.8 million.",
+      "source_author": null,
+      "published_date": "2026-12-31",
+      "retrieved_title": "Doctor Strange (2016 film)",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "677718395",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/release/rl3076752897/?sort=numTheaters",
+      "evidence_quote": "Grosses Domestic (34.3%) $232,641,920 International (65.7%) $445,076,475 Worldwide $677,718,395",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Doctor Strange - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "676343174",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movies/franchise/Doctor-Strange",
+      "evidence_quote": "Oct 24, 2016 | Doctor Strange | $165,000,000 | $85,058,311 | $232,641,920 | $676,343,174",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Doctor Strange Franchise Box Office History - The Numbers",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 2: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "found"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry9/tt1211837/attempt_001/raw/exa_response.json"
+}
+
+Suicide Squad
+{
+  "attempt_id": "0d05f80c-ab12-4153-9840-c468d4f9b27f",
+  "imdb_id": "tt1386697",
+  "title": "Suicide Squad",
+  "release_year": 2016,
+  "genres": [
+    "Action",
+    "Adventure",
+    "Fantasy",
+    "Sci-Fi"
+  ],
+  "interests": [
+    "DC",
+    "Action Epic",
+    "Adventure Epic",
+    "Dark Comedy",
+    "Dark Fantasy",
+    "Epic",
+    "Fantasy Epic",
+    "Sci-Fi Epic",
+    "Superhero",
+    "Action"
+  ],
+  "primary_genre": null,
+  "searched_at": "2027-01-02T09:08:08.384173+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget",
+    "worldwide_gross"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "175000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Variety",
+      "source_url": "https://variety.com/2016/film/news/suicide-squad-box-office-will-smith-1201832158/",
+      "evidence_quote": "The studio has a lot riding on “Suicide Squad.” It spent $175 million making the picture, including tens of millions on reshoots.",
+      "source_author": "Brent Lang",
+      "published_date": "2016-08-07",
+      "retrieved_title": "Box Office: 'Suicide Squad' Smashes Records With $135.1 Million Debut",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "175000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "net",
+      "total_scope": [],
+      "source_name": "Los Angeles Times",
+      "source_url": "https://www.latimes.com/entertainment/movies/la-et-mn-suicide-squad-soundtrack-20160728-snap-story.html",
+      "evidence_quote": "But, with an overall net production budget for the film of about $175 million, they clearly had ample resources.",
+      "source_author": "Josh Rottenberg",
+      "published_date": "2016-08-06",
+      "retrieved_title": "How 'Suicide Squad' got that pricey, monster soundtrack - Los Angeles Times",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "749200054",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt1386697/",
+      "evidence_quote": "Worldwide $749,200,054 Domestic (43.4%) $325,100,054 International (56.6%) $424,100,000",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Suicide Squad - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "745744980",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "The Numbers",
+      "source_url": "https://m.the-numbers.com/movie/Suicide-Squad",
+      "evidence_quote": "Worldwide Box Office | $745,744,980",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Suicide Squad (2016)",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [],
+  "validation_errors": [],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "found"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry9/tt1386697/attempt_001/raw/exa_response.json"
+}
+
+Deadpool
+{
+  "attempt_id": "06c9879b-e483-4440-b801-56e7f6e97daf",
+  "imdb_id": "tt1431045",
+  "title": "Deadpool",
+  "release_year": 2016,
+  "genres": [
+    "Action",
+    "Comedy",
+    "Sci-Fi"
+  ],
+  "interests": [
+    "Marvel",
+    "Dark Comedy",
+    "Gun Fu",
+    "High-Concept Comedy",
+    "Raunchy Comedy",
+    "Superhero",
+    "Action",
+    "Comedy",
+    "Sci-Fi"
+  ],
+  "primary_genre": null,
+  "searched_at": "2027-01-02T09:07:46.858596+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget",
+    "worldwide_gross"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "58000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt1431045/",
+      "evidence_quote": "Budget: $58,000,000",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Deadpool - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "58000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Deadpool",
+      "evidence_quote": "Budget $58.0 million ... Return on budget? 13.5× Worldwide box office divided by the production budget. It leaves out marketing costs",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Deadpool (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "58000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Deadline",
+      "source_url": "https://deadline.com/2017/04/deadpool-box-office-profit-2016-1202057182/",
+      "evidence_quote": "Strong word of mouth sustained the film for a long run that brought $363 million domestic, and $420 million (no China) for a total of $783 million. All that on a $58 million production budget.",
+      "source_author": "Mike Fleming Jr",
+      "published_date": "2017-04-03",
+      "retrieved_title": "'Deadpool' Box Office Profits 2016: A Great Marvel Of Recent Movie History",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "56700000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Wikipedia (Deadpool (film))",
+      "source_url": "https://en.wikipedia.org/wiki/Deadpool_(film)",
+      "evidence_quote": "Deadpool grossed $363 million in the United States and Canada and $419.8 million in other countries for a worldwide total of $782.8 million, against a budget of $56.7 million.",
+      "source_author": null,
+      "published_date": "2026-12-11",
+      "retrieved_title": "Deadpool (film)",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "782837347",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt1431045/",
+      "evidence_quote": "Worldwide (all releases) $782,837,347",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Deadpool - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "781947691",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Deadpool",
+      "evidence_quote": "Worldwide $781.9 million $781,947,691",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Deadpool (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "783000000",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Deadline",
+      "source_url": "https://deadline.com/2017/04/deadpool-box-office-profit-2016-1202057182/",
+      "evidence_quote": "brought $363 million domestic, and $420 million (no China) for a total of $783 million",
+      "source_author": "Mike Fleming Jr",
+      "published_date": "2017-04-03",
+      "retrieved_title": "'Deadpool' Box Office Profits 2016: A Great Marvel Of Recent Movie History",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "782800000",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Wikipedia (Deadpool (film))",
+      "source_url": "https://en.wikipedia.org/wiki/Deadpool_(film)",
+      "evidence_quote": "for a worldwide total of $782.8 million, against a budget of $56.7 million",
+      "source_author": null,
+      "published_date": "2026-12-11",
+      "retrieved_title": "Deadpool (film)",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 1: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "found"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry9/tt1431045/attempt_001/raw/exa_response.json"
+}
+
+Hacksaw Ridge
+{
+  "attempt_id": "3c41370d-5376-4b2f-aeed-75f8b5d23446",
+  "imdb_id": "tt2119532",
+  "title": "Hacksaw Ridge",
+  "release_year": 2016,
+  "genres": [
+    "Biography",
+    "Drama",
+    "History",
+    "War"
+  ],
+  "interests": [
+    "Docudrama",
+    "Epic",
+    "Psychological Drama",
+    "War Epic",
+    "Biography",
+    "History",
+    "War"
+  ],
+  "primary_genre": null,
+  "searched_at": "2027-01-02T09:08:14.252925+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget",
+    "worldwide_gross"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "40000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt2119532/",
+      "evidence_quote": "Budget: $40,000,000",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Hacksaw Ridge - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "40000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Hacksaw-Ridge",
+      "evidence_quote": "Budget $40.0 million ... Return on budget? 4.2× Worldwide box office divided by the production budget. It leaves out marketing costs and the share of ticket sales kept by theaters.",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Hacksaw Ridge (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "180470148",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt2119532/",
+      "evidence_quote": "Worldwide $180,470,148 ... Gross (worldwide) $180,470,148 Domestic 37.2% · International 62.8%",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Hacksaw Ridge - Box Office Mojo",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "169110090",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Hacksaw-Ridge",
+      "evidence_quote": "Worldwide $169.1 million $169,110,090",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Hacksaw Ridge (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "175302354",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "The Movie Database (TMDB)",
+      "source_url": "https://www.themoviedb.org/movie/324786-hacksaw-ridge",
+      "evidence_quote": "Budget $40,000,000 Revenue $175,302,354",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Hacksaw Ridge (2016) — The Movie Database (TMDB)",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 1: quote not found in returned highlights; manually inspect the source page.",
+    "Observation 2: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "found"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry9/tt2119532/attempt_001/raw/exa_response.json"
+}
+
+Arrival
+{
+  "attempt_id": "00bf88c3-5274-4d3c-9498-2ad6e65ffa6a",
+  "imdb_id": "tt2543164",
+  "title": "Arrival",
+  "release_year": 2016,
+  "genres": [
+    "Drama",
+    "Mystery",
+    "Sci-Fi"
+  ],
+  "interests": [
+    "Alien Invasion",
+    "Epic",
+    "Psychological Drama",
+    "Sci-Fi Epic",
+    "Drama",
+    "Mystery",
+    "Sci-Fi"
+  ],
+  "primary_genre": null,
+  "searched_at": "2027-01-02T09:07:57.249588+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget",
+    "worldwide_gross"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "47000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Variety",
+      "source_url": "https://variety.com/2016/film/box-office/arrival-box-office-amy-adams-1201917055/",
+      "evidence_quote": "\"Arrival\" cost $47 million to make, less than a third of the budget of \"Independence Day: Resurgence\" and a fraction of most major studio releases.",
+      "source_author": "Brent Lang",
+      "published_date": "2016-11-13",
+      "retrieved_title": "'Arrival' Box Office: Why the Amy Adams Thriller Scored",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "47000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt2543164/",
+      "evidence_quote": "Budget: $47,000,000",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Arrival - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "203388186",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt2543164/",
+      "evidence_quote": "Original Release | Nov 10-May 19, 2017 | 61 areas | $100,546,139 | $102,842,047 | $203,388,186",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Arrival - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "212758656",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "IMDb",
+      "source_url": "https://www.imdb.com/title/tt2543164",
+      "evidence_quote": "Gross worldwide - $212,758,656",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Arrival (2016) - IMDb",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "202109476",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Arrival-%282016%29",
+      "evidence_quote": "Worldwide $202.1 million $202,109,476",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Arrival (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 0: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "found"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry9/tt2543164/attempt_001/raw/exa_response.json"
+}
+
+Zootopia
+{
+  "attempt_id": "69fd5690-c1d3-4788-a4ec-8c6e5e6f5715",
+  "imdb_id": "tt2948356",
+  "title": "Zootopia",
+  "release_year": 2016,
+  "genres": [
+    "Animation",
+    "Action",
+    "Adventure",
+    "Comedy",
+    "Crime",
+    "Family",
+    "Mystery"
+  ],
+  "interests": [
+    "Animal Adventure",
+    "Buddy Comedy",
+    "Buddy Cop",
+    "Computer Animation",
+    "Cop Drama",
+    "Satire",
+    "Urban Adventure",
+    "Whodunnit",
+    "Action",
+    "Adventure"
+  ],
+  "primary_genre": null,
+  "searched_at": "2027-01-02T09:08:17.043790+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget",
+    "worldwide_gross"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "150000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "IMDb",
+      "source_url": "https://www.imdb.com/title/tt2948356",
+      "evidence_quote": "Budget $150,000,000 (estimated)",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Zootopia (2016) - IMDb",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "150000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Zootopia-%282016%29",
+      "evidence_quote": "Budget $150.0 million",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Zootopia (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "150000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Deadline",
+      "source_url": "https://deadline.com/2017/03/zootopia-box-office-profits-2016-1202054777/",
+      "evidence_quote": "the film did rise to the standard high production costs of Disney tentpoles, carrying a $150 million budget",
+      "source_author": "Mike Fleming Jr",
+      "published_date": "2017-03-29",
+      "retrieved_title": "'Zootopia' Box Office Profits 2016: Oscar Winner Hops To The Bank",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "1025521689",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt2948356/",
+      "evidence_quote": "Worldwide (all releases) $1,025,521,689",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Zootopia - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "1018474875",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Zootopia-%282016%29",
+      "evidence_quote": "Worldwide $1.02 billion $1,018,474,875",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Zootopia (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "1026000000",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Wikipedia",
+      "source_url": "https://en.wikipedia.org/wiki/Zootopia",
+      "evidence_quote": "Zootopia grossed $341.3 million in the US and Canada and $682.5 million in other countries for a worldwide total of $1.026 billion, against a budget of $150 million.",
+      "source_author": null,
+      "published_date": "2026-12-28",
+      "retrieved_title": "Zootopia",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 0: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "found"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry9/tt2948356/attempt_001/raw/exa_response.json"
+}
+
+Batman v Superman: Dawn of Justice
+{
+  "attempt_id": "cd33043b-49de-431f-9f60-3678597707f7",
+  "imdb_id": "tt2975590",
+  "title": "Batman v Superman: Dawn of Justice",
+  "release_year": 2016,
+  "genres": [
+    "Sci-Fi"
+  ],
+  "interests": [
+    "DC",
+    "Superhero",
+    "Sci-Fi"
+  ],
+  "primary_genre": null,
+  "searched_at": "2027-01-02T09:08:00.286850+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget",
+    "worldwide_gross"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "250000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Variety",
+      "source_url": "https://variety.com/2016/film/news/wb-batman-v-superman-faces-high-expectations-1201729887/",
+      "evidence_quote": "With a production cost of at least $250 million and added global marketing costs easily topping $150 million, the movie would have to gross $800 million to recoup its investment",
+      "source_author": "James Rainey",
+      "published_date": "2016-03-16",
+      "retrieved_title": "WB's 'Batman v Superman' Faces High Expecations",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "263000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Batman-v-Superman-Dawn-of-Justice",
+      "evidence_quote": "Worldwide $874.4 million $874,360,194 Budget $263.0 million",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Batman v Superman: Dawn of Justice (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "250000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt2975590/credits/",
+      "evidence_quote": "Worldwide (all releases) $874,362,803 Domestic (37.8%) $330,360,194 International (62.2%) $544,002,609 Budget: $250,000,000",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Batman v Superman: Dawn of Justice - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "874360194",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt2975590/",
+      "evidence_quote": "Original Release | Mar 23-Apr 1, 2016 | 64 areas | $330,360,194 | $544,000,000 | $874,360,194",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Batman v Superman: Dawn of Justice - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "874360194",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Batman-v-Superman-Dawn-of-Justice",
+      "evidence_quote": "Worldwide $874.4 million $874,360,194",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Batman v Superman: Dawn of Justice (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "874400000",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Wikipedia",
+      "source_url": "https://en.wikipedia.org/wiki/Batman_v_Superman:_Dawn_of_Justice",
+      "evidence_quote": "ed $330.4 million in North America and $544 million in other territories for a worldwide total of $874.4 million",
+      "source_author": null,
+      "published_date": "2026-12-29",
+      "retrieved_title": "Batman v Superman: Dawn of Justice",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [],
+  "validation_errors": [],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "found"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry9/tt2975590/attempt_001/raw/exa_response.json"
+}
+
+Captain America: Civil War
+{
+  "attempt_id": "f9933f18-eab4-4ffe-83b7-091a72191257",
+  "imdb_id": "tt3498820",
+  "title": "Captain America: Civil War",
+  "release_year": 2016,
+  "genres": [
+    "Action",
+    "Sci-Fi"
+  ],
+  "interests": [
+    "Marvel",
+    "Superhero",
+    "Action",
+    "Sci-Fi"
+  ],
+  "primary_genre": null,
+  "searched_at": "2027-01-02T09:07:50.660489+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget",
+    "worldwide_gross"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "250000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt3498820/",
+      "evidence_quote": "Budget: $250,000,000",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Captain America: Civil War - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "250000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Deadline",
+      "source_url": "https://deadline.com/2017/03/captain-america-civil-war-box-office-profit-2016-1202053411/",
+      "evidence_quote": "Marvel went all in on this film, with a production budget of $250 million.",
+      "source_author": "Mike Fleming Jr",
+      "published_date": "2017-03-28",
+      "retrieved_title": "'Captain America: Civil War' Box Office Profits 2016: A Marvel Of A War Chest",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "1155046416",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt3498820/",
+      "evidence_quote": "Worldwide (all releases) $1,155,046,416",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Captain America: Civil War - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "1153296293",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo (original release)",
+      "source_url": "https://www.boxofficemojo.com/release/rl3210970625/?sort=date&sortDir=asc",
+      "evidence_quote": "Worldwide $1,153,296,293",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Captain America: Civil War - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "1151899586",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Captain-America-Civil-War",
+      "evidence_quote": "Worldwide $1.15 billion $1,151,899,586",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Captain America: Civil War (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [],
+  "validation_errors": [],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "found"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry9/tt3498820/attempt_001/raw/exa_response.json"
+}
+
+Rogue One: A Star Wars Story
+{
+  "attempt_id": "eb7cca50-3451-43c4-9ea9-b3d2f1129b50",
+  "imdb_id": "tt3748528",
+  "title": "Rogue One: A Star Wars Story",
+  "release_year": 2016,
+  "genres": [
+    "Action",
+    "Adventure",
+    "Sci-Fi"
+  ],
+  "interests": [
+    "Star Wars",
+    "Action Epic",
+    "Adventure Epic",
+    "Dystopian Sci-Fi",
+    "Epic",
+    "Quest",
+    "Sci-Fi Epic",
+    "Space Sci-Fi",
+    "Tragedy",
+    "Action"
+  ],
+  "primary_genre": null,
+  "searched_at": "2027-01-02T09:08:11.006883+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget",
+    "worldwide_gross"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "200000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt3748528/",
+      "evidence_quote": "Budget: $200,000,000",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Rogue One: A Star Wars Story - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "200000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Los Angeles Times",
+      "source_url": "https://www.latimes.com/business/hollywood/la-fi-ct-movie-projector-20161213-story.html",
+      "evidence_quote": "With an estimated $200-million production budget, \"Rogue One\" takes place before the events of George Lucas' first \"Star Wars\" film from 1977",
+      "source_author": "Ryan Faughnder",
+      "published_date": "2016-12-13",
+      "retrieved_title": "Star Wars prequel 'Rogue One' could be headed for a massive $300-million global debut - Los Angeles Times",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "280200000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "gross",
+      "total_scope": [],
+      "source_name": "Wikipedia (Rogue One: A Star Wars Story)",
+      "source_url": "https://en.wikipedia.org/wiki/Rogue_One:_A_Star_Wars_Story",
+      "evidence_quote": "After the film was released, according to reports based on tax filing in the United Kingdom, the film had spent an estimated total of $280.2 million and was eligible for UK film production tax breaks which brought the final net cost down to $232.4 million.",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Rogue One",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "1058684742",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt3748528/",
+      "evidence_quote": "Worldwide (all releases) $1,058,684,742",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Rogue One: A Star Wars Story - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "1056057273",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo (original release page)",
+      "source_url": "https://www.boxofficemojo.com/release/rl2557707777/?sort=numTheaters",
+      "evidence_quote": "Grosses: Domestic (50.4%) $532,177,324, International (49.6%) $523,879,949, Worldwide $1,056,057,273",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Rogue One: A Star Wars Story - Box Office Mojo",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "1055083596",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/Rogue-One-A-Star-Wars-Story",
+      "evidence_quote": "Worldwide $1.06 billion $1,055,083,596",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "Rogue One: A Star Wars Story (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 1: quote not found in returned highlights; manually inspect the source page.",
+    "Observation 4: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "found"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry9/tt3748528/attempt_001/raw/exa_response.json"
+}
+
+La La Land
+{
+  "attempt_id": "c27bb0be-6614-43c7-9d07-b307eaae48b5",
+  "imdb_id": "tt3783958",
+  "title": "La La Land",
+  "release_year": 2016,
+  "genres": [
+    "Comedy",
+    "Drama",
+    "Music",
+    "Musical",
+    "Romance"
+  ],
+  "interests": [
+    "Pop Musical",
+    "Romantic Comedy",
+    "Showbiz Drama",
+    "Music",
+    "Musical",
+    "Romance"
+  ],
+  "primary_genre": null,
+  "searched_at": "2027-01-02T09:08:04.710916+00:00",
+  "status": "completed",
+  "metrics_with_observations": [
+    "production_budget",
+    "worldwide_gross"
+  ],
+  "observations": [
+    {
+      "financial_metric": "production_budget",
+      "amount": "30000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Los Angeles Times",
+      "source_url": "https://www.latimes.com/business/hollywood/la-fi-ct-la-la-land-lionsgate-20170120-story.html",
+      "evidence_quote": "The movie, which cost $30 million to make, has grossed $174 million worldwide... The production's $30-million budget was co-financed by L.A.-based Black Label Media and China's TIK Films.",
+      "source_author": "Ryan Faughnder",
+      "published_date": "2017-01-24",
+      "retrieved_title": "With 'La La Land,' which hauled in 14 Oscar nominations, Lionsgate's gamble is paying off big - Los Angeles Times",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "30000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Screen Daily",
+      "source_url": "https://www.screendaily.com/features/how-damien-chazelle-made-la-la-land-for-just-30m/5112184.article",
+      "evidence_quote": "La La Land, made under the Summit Entertainment banner, eventually cost $30m — a challenging figure for a lavish musical that shot in Los Angeles on a tight 42-day schedule.",
+      "source_author": "Matt Mueller",
+      "published_date": "2016-12-14",
+      "retrieved_title": "How Damien Chazelle made 'La La Land' for just $30m | Features | Screen",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "30000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "The Wall Street Journal",
+      "source_url": "https://www.wsj.com/articles/la-la-land-other-oscar-hopefuls-found-funding-beyond-hollywood-mainstream-1488143519",
+      "evidence_quote": "It took three companies to put together \"La La Land's\" modest $30 million budget",
+      "source_author": "Ben Fritz, Erich Schwartzel",
+      "published_date": "2017-02-26",
+      "retrieved_title": "‘La La Land,’ Other Oscar Hopefuls Found Funding Beyond Hollywood Mainstream - WSJ",
+      "quote_found_in_highlights": false
+    },
+    {
+      "financial_metric": "production_budget",
+      "amount": "30000000",
+      "currency": "USD",
+      "budget_type": "production",
+      "budget_basis": "unspecified",
+      "total_scope": [],
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt3783958/",
+      "evidence_quote": "Budget: $30,000,000",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "La La Land - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "565069000",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo",
+      "source_url": "https://www.boxofficemojo.com/title/tt3783958/",
+      "evidence_quote": "Worldwide (all releases) $565,069,000 Domestic (26.7%) $151,101,803 International (73.3%) $413,965,160",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "La La Land - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "447407695",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Box Office Mojo (original release)",
+      "source_url": "https://www.boxofficemojo.com/release/rl241141249/?sort=numTheaters",
+      "evidence_quote": "Domestic (33.8%) $151,101,803 International (66.2%) $296,305,892 Worldwide $447,407,695",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "La La Land - Box Office Mojo",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "503852975",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "The Numbers",
+      "source_url": "https://www.the-numbers.com/movie/La-La-Land-%282016%29",
+      "evidence_quote": "Worldwide $503.9 million $503,852,975",
+      "source_author": null,
+      "published_date": null,
+      "retrieved_title": "La La Land (2016) - Box Office and Financial Information",
+      "quote_found_in_highlights": true
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "amount": "540800000",
+      "currency": "USD",
+      "budget_type": null,
+      "budget_basis": null,
+      "total_scope": null,
+      "source_name": "Wikipedia",
+      "source_url": "https://en.wikipedia.org/wiki/La_La_Land",
+      "evidence_quote": "La La Land grossed $151.1 million in the United States and Canada, and $389.7 million in other territories, for a worldwide total of $540.8 million, against a production budget of $30 million.",
+      "source_author": null,
+      "published_date": "2026-12-25",
+      "retrieved_title": "La La Land",
+      "quote_found_in_highlights": true
+    }
+  ],
+  "validation_warnings": [
+    "Observation 0: quote not found in returned highlights; manually inspect the source page.",
+    "Observation 2: quote not found in returned highlights; manually inspect the source page."
+  ],
+  "validation_errors": [],
+  "metric_outcomes": [
+    {
+      "financial_metric": "production_budget",
+      "status": "found"
+    },
+    {
+      "financial_metric": "worldwide_gross",
+      "status": "found"
+    }
+  ],
+  "raw_response_file": "data/output/exa_pilot_2016_retry9/tt3783958/attempt_001/raw/exa_response.json"
+}

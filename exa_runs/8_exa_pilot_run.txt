@@ -1,0 +1,7 @@
+{
+  "movies_submitted": 10,
+  "completed": 0,
+  "failed": 0,
+  "skipped_existing": 10,
+  "observations": 57
+}
