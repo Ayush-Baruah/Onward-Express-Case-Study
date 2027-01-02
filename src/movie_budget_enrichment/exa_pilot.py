@@ -497,6 +497,7 @@ def run_pilot(
     output_dir: Path,
     *,
     overwrite: bool = False,
+    metrics_by_movie: dict[str, list[str] | set[str] | frozenset[str]] | None = None,
 ) -> dict[str, int]:
     """Run metric-aware research attempts and preserve every attempt."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -560,11 +561,22 @@ def run_pilot(
                 elif status == "consistently_not_found":
                     not_found_counts[metric] = not_found_threshold
 
+        eligible_metrics = (
+            list(metrics_by_movie.get(movie.imdb_id, all_metrics))
+            if metrics_by_movie is not None
+            else list(all_metrics)
+        )
+        unexpected_metrics = set(eligible_metrics) - set(all_metrics)
+        if unexpected_metrics:
+            raise ValueError(
+                f"Unsupported financial metrics: {sorted(unexpected_metrics)}"
+            )
+
         if overwrite:
-            metrics_to_research = list(all_metrics)
+            metrics_to_research = eligible_metrics
         else:
             metrics_to_research = [
-                metric for metric in all_metrics
+                metric for metric in eligible_metrics
                 if metric not in found_metrics
                 and not_found_counts[metric] < not_found_threshold
             ]
