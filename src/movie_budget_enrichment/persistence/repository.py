@@ -124,6 +124,7 @@ def map_observation(row: dict[str, Any]) -> MappedObservation:
         evidence_id=evidence_id,
         source_id=source_id,
         evidence_quote=str(row["evidence_quote"]).strip(),
+        published_date=row.get("published_date"),
     )
 
     domain_claim = BudgetClaim(
