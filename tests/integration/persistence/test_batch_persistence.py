@@ -5,9 +5,13 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from movie_budget_enrichment.database.orm_models import (\n    Movie as OrmMovie,\n    ResearchOutcome as OrmResearchOutcome,\n)
+from movie_budget_enrichment.database.orm_models import (
+    Movie as OrmMovie,
+    ResearchOutcome as OrmResearchOutcome,
+)
 from movie_budget_enrichment.models import Movie
-from movie_budget_enrichment.persistence.batch_runner import run_batches\nfrom movie_budget_enrichment.persistence.repository import load_terminal_metrics
+from movie_budget_enrichment.persistence.batch_runner import run_batches
+from movie_budget_enrichment.persistence.repository import load_terminal_metrics
 
 
 pytestmark = pytest.mark.integration
