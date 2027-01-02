@@ -76,7 +76,7 @@ def test_completed_batches_remain_committed_when_later_research_fails(
 def test_database_failure_rolls_back_every_movie_in_current_batch(
     mysql_engine,
 ):
-    suffix = uuid4().hex[:7]
+    suffix = str(int(uuid4().hex[:8], 16) % 1_000_000).zfill(6)
     imdb_ids = [f"tt{suffix}{index}" for index in range(2)]
     movies = [make_movie(imdb_id) for imdb_id in imdb_ids]
     session_factory = sessionmaker(bind=mysql_engine)
