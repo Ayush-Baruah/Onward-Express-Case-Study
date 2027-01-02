@@ -70,7 +70,7 @@ def test_does_not_open_database_session_if_research_fails_mid_batch():
     session_factory = Mock()
     persist_batch = Mock()
 
-    def research_movie(movie):
+    def research_movie(movie, pending_metrics):
         if movie.imdb_id == "tt0000002":
             raise RuntimeError("Exa request failed")
         return {"imdb_id": movie.imdb_id}
@@ -93,7 +93,7 @@ def test_rolls_back_batch_when_database_persistence_fails():
     session = FakeSession()
     session_factory = Mock(return_value=session)
 
-    def research_movie(movie):
+    def research_movie(movie, pending_metrics):
         return {"imdb_id": movie.imdb_id}
 
     def persist_batch(db_session, results):
@@ -122,7 +122,7 @@ def test_batch_size_is_configurable_and_each_batch_commits_once():
     session_factory = Mock(side_effect=sessions)
     persisted_batches = []
 
-    def research_movie(movie):
+    def research_movie(movie, pending_metrics):
         return {"imdb_id": movie.imdb_id}
 
     def persist_batch(db_session, results):
