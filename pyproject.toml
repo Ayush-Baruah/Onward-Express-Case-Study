@@ -14,6 +14,9 @@ dependencies = [
     "sqlalchemy>=2.0",
     "pymysql>=1.1"
 ]
+[project.scripts]
+enrich-candidate-population = "movie_budget_enrichment.persistence.cli:main"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0"
