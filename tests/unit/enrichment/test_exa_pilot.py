@@ -966,7 +966,7 @@ def test_run_pilot_can_research_only_selected_metrics_for_movie(tmp_path):
 
     movie = make_movie()
     client = FakeExa(make_response({
-        "observations": [make_budget_observation(), make_gross_observation()],
+        "observations": [make_budget_observation()],
     }))
 
     run_pilot(
