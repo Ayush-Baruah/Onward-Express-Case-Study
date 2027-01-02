@@ -226,3 +226,46 @@ def test_map_observation_allows_missing_article_title():
     ))
 
     assert mapped.source.source_article_title is None
+
+def test_persist_pilot_output_preserves_invalid_output_diagnostic(
+    session,
+    tmp_path,
+):
+    output_dir = tmp_path / "pilot_output"
+    result_dir = (
+        output_dir
+        / "tt1234567"
+        / "attempt_001"
+        / "results"
+    )
+    result_dir.mkdir(parents=True)
+
+    record = {
+        "attempt_id": "attempt-invalid-output",
+        "imdb_id": "tt1234567",
+        "title": "Example Movie",
+        "release_year": 2016,
+        "searched_at": "2026-12-31T12:00:00+00:00",
+        "error": "The Exa response did not match the expected schema.",
+        "metric_outcomes": [
+            {
+                "financial_metric": "production_budget",
+                "status": "invalid_output",
+            },
+        ],
+        "observations": [],
+    }
+    (result_dir / "outcome.json").write_text(
+        json.dumps(record),
+        encoding="utf-8",
+    )
+
+    persist_pilot_output(session, output_dir)
+
+    outcome = session.get(
+        ResearchOutcome,
+        ("attempt-invalid-output", "production_budget"),
+    )
+
+    assert outcome.status == "invalid_output"
+    assert outcome.notes == record["error"]
