@@ -93,6 +93,7 @@ def test_database_failure_rolls_back_every_movie_in_current_batch(
 
     def fail_after_first_insert(session, records):
         session.add(OrmMovie(**records[0]))
+        session.flush()
         raise RuntimeError("simulated persistence failure")
 
     with pytest.raises(RuntimeError, match="simulated persistence failure"):
