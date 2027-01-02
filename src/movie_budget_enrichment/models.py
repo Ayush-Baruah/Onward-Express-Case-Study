@@ -56,19 +56,24 @@ BudgetBasis = Literal[
     "unspecified",
 ]
 
-TotalScope = list[
-    Literal[
-        "production",
-        "marketing",
-        "distribution",
-        "acquisition",
-    ]
+ReliabilityLevel = Literal[
+    "high",
+    "medium",
+    "low",
+    "unknown",
+]
+
+ResearchMethod = Literal[
+    "manual",
+    "automated",
+    "hybrid",
 ]
 
 ResearchStatus = Literal[
     "found",
     "not_found",
     "failed",
+    "invalid_output",
     "consistently_not_found",
 ]
 
@@ -84,11 +89,13 @@ SourceType = Literal[
     "unknown",
 ]
 
-ReliabilityLevel = Literal[
-    "high",
-    "medium",
-    "low",
-    "unknown",
+TotalScope = list[
+    Literal[
+        "production",
+        "marketing",
+        "distribution",
+        "acquisition",
+    ]
 ]
 
 VerificationStatus = Literal[
@@ -101,12 +108,6 @@ ValidationStatus = Literal[
     "pending",
     "accepted",
     "rejected",
-]
-
-ResearchMethod = Literal[
-    "manual",
-    "automated",
-    "hybrid",
 ]
 
 
@@ -176,9 +177,9 @@ class Movie(BaseModel):
 class Source(BaseModel):
     source_id: str
     source_name: str
-    source_author: str
+    source_author: str | None = None
     source_url: HttpUrl
-    source_type: SourceType
+    source_type: SourceType = "unknown"
     source_reliability: ReliabilityLevel = "unknown"
 
     @field_validator("source_id", "source_name")
@@ -186,6 +187,31 @@ class Source(BaseModel):
     def validate_nonempty_text(cls, value):
         if not value.strip():
             raise ValueError("Field cannot be empty")
+        return value
+
+    @field_validator("source_author")
+    @classmethod
+    def validate_source_author(cls, value):
+        if value is not None and not value.strip():
+            raise ValueError("Source author cannot be blank")
+        return value
+
+
+# ============================================================
+# Evidence Model
+# ============================================================
+
+class Evidence(BaseModel):
+    evidence_id: str
+    source_id: str
+    evidence_quote: str
+    published_date: date | None = None
+
+    @field_validator("evidence_id", "source_id", "evidence_quote")
+    @classmethod
+    def validate_nonempty_text(cls, value):
+        if not value.strip():
+            raise ValueError("Field cannot be blank")
         return value
 
 
@@ -209,9 +235,9 @@ class BudgetClaim(BaseModel):
     total_scope: TotalScope | None = None
 
     # Confidence and verification
-    claim_confidence: ReliabilityLevel
-    confidence_score: float
-    verification_status: VerificationStatus
+    claim_confidence: ReliabilityLevel | None = None
+    confidence_score: float | None = None
+    verification_status: VerificationStatus | None = None
 
     @field_validator("claim_id")
     @classmethod
@@ -248,6 +274,8 @@ class BudgetClaim(BaseModel):
     @field_validator("confidence_score")
     @classmethod
     def validate_confidence_score(cls, value):
+        if value is None:
+            return value
         if not 0 <= value <= 1:
             raise ValueError("Confidence score must be between 0 and 1")
         return value
@@ -306,14 +334,27 @@ class BudgetClaimSource(BaseModel):
     claim_id: str
     source_id: str
 
-    evidence_quote: str
-    published_date: date | None = None
-
-    @field_validator("claim_id", "source_id", "evidence_quote")
+    @field_validator("claim_id", "source_id")
     @classmethod
     def validate_nonempty_text(cls, value):
         if not value.strip():
             raise ValueError("Field cannot be empty")
+        return value
+
+
+# ============================================================
+# Budget Claim <--> Evidence Junction Model
+# ============================================================
+
+class BudgetClaimSourceEvidence(BaseModel):
+    claim_id: str
+    evidence_id: str
+
+    @field_validator("claim_id", "evidence_id")
+    @classmethod
+    def validate_nonempty_text(cls, value):
+        if not value.strip():
+            raise ValueError("Field cannot be blank")
         return value
 
 

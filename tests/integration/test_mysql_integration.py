@@ -11,6 +11,8 @@ from movie_budget_enrichment.database.orm_models import (
     Source,
     BudgetClaim,
     BudgetClaimSource,
+    Evidence,
+    BudgetClaimSourceEvidence,
     ResearchOutcome,
 )
 
@@ -63,8 +65,18 @@ def test_mysql_persists_and_retrieves_all_models(mysql_session):
     junction = BudgetClaimSource(
         claim_id=claim_id,
         source_id=source_id,
+    )
+
+    evidence = Evidence(
+        evidence_id=f"evidence_{suffix}",
+        source_id=source_id,
         evidence_quote="The film had a production budget of $12.3 million.",
         published_date=date(2020, 1, 1),
+    )
+
+    evidence_association = BudgetClaimSourceEvidence(
+        claim_id=claim_id,
+        evidence_id=evidence.evidence_id,
     )
 
     research = ResearchOutcome(
@@ -81,6 +93,8 @@ def test_mysql_persists_and_retrieves_all_models(mysql_session):
         source,
         claim,
         junction,
+        evidence,
+        evidence_association,
         research,
     ])
 
@@ -99,7 +113,7 @@ def test_mysql_persists_and_retrieves_all_models(mysql_session):
     )
     retrieved_research = mysql_session.get(
         ResearchOutcome,
-        attempt_id,
+        (attempt_id, "production_budget"),
     )
 
     assert retrieved_movie is not None
@@ -112,10 +126,6 @@ def test_mysql_persists_and_retrieves_all_models(mysql_session):
     assert retrieved_movie.interests == ["Mystery"]
 
     assert retrieved_claim.amount == Decimal("12345678.1234")
-
-    assert retrieved_junction.evidence_quote == (
-        "The film had a production budget of $12.3 million."
-    )
 
     assert retrieved_research.status == "found"
 
@@ -207,7 +217,7 @@ def test_mysql_preserves_utc_datetime(mysql_session):
 
     retrieved_research = mysql_session.get(
         ResearchOutcome,
-        attempt_id,
+        (attempt_id, "production_budget"),
     )
 
     assert retrieved_research is not None
@@ -279,7 +289,6 @@ def test_mysql_cascades_movie_deletion(mysql_session):
     junction = BudgetClaimSource(
         claim_id=claim_id,
         source_id=source_id,
-        evidence_quote="The reported production budget was $10 million.",
     )
 
     research = ResearchOutcome(
@@ -313,7 +322,10 @@ def test_mysql_cascades_movie_deletion(mysql_session):
 
     assert mysql_session.get(Movie, movie_id) is None
     assert mysql_session.get(BudgetClaim, claim_id) is None
-    assert mysql_session.get(ResearchOutcome, attempt_id) is None
+    assert mysql_session.get(
+        ResearchOutcome,
+        (attempt_id, "production_budget"),
+    ) is None
     assert mysql_session.get(
         BudgetClaimSource,
         (claim_id, source_id),
@@ -407,21 +419,29 @@ def test_mysql_enforces_composite_primary_key(mysql_session):
     association = BudgetClaimSource(
         claim_id=claim_id,
         source_id=source_id,
-        evidence_quote="Test evidence.",
-        published_date=date(2026, 12, 31),
     )
 
     mysql_session.add(association)
     mysql_session.flush()
 
-    duplicate = BudgetClaimSource(
-        claim_id=claim_id,
+    evidence = Evidence(
+        evidence_id=f"evidence_{suffix}",
         source_id=source_id,
-        evidence_quote="Duplicate evidence.",
+        evidence_quote="Test evidence.",
         published_date=date(2026, 12, 31),
     )
+    evidence_association = BudgetClaimSourceEvidence(
+        claim_id=claim_id,
+        evidence_id=evidence.evidence_id,
+    )
+    mysql_session.add_all([evidence, evidence_association])
+    mysql_session.flush()
 
-    mysql_session.add(duplicate)
+    duplicate_association = BudgetClaimSourceEvidence(
+        claim_id=claim_id,
+        evidence_id=evidence.evidence_id,
+    )
+    mysql_session.add(duplicate_association)
 
     with pytest.raises(IntegrityError):
         mysql_session.flush()

@@ -13,6 +13,8 @@ from movie_budget_enrichment.database.orm_models import (
     Source,
     BudgetClaim,
     BudgetClaimSource,
+    Evidence,
+    BudgetClaimSourceEvidence,
     ResearchOutcome,
 )
 
@@ -79,8 +81,18 @@ def create_movie_graph(session):
     junction = BudgetClaimSource(
         claim_id="claim_001",
         source_id="source_001",
+    )
+
+    evidence = Evidence(
+        evidence_id="evidence_001",
+        source_id="source_001",
         evidence_quote="The film had a production budget of $10 million.",
         published_date=date(2020, 1, 1),
+    )
+
+    evidence_association = BudgetClaimSourceEvidence(
+        claim_id="claim_001",
+        evidence_id="evidence_001",
     )
 
     session.add_all([
@@ -89,6 +101,8 @@ def create_movie_graph(session):
         claim,
         research,
         junction,
+        evidence,
+        evidence_association,
     ])
 
     session.commit()
@@ -128,6 +142,29 @@ def test_movie_can_have_multiple_claims_and_research_outcomes(session):
     assert len(movie.research_outcomes) == 2
 
 
+def test_one_attempt_can_store_two_metric_outcomes(session):
+    movie, _, _, _, _ = create_movie_graph(session)
+
+    gross_outcome = ResearchOutcome(
+        attempt_id="attempt_001",
+        imdb_id=movie.imdb_id,
+        financial_metric="worldwide_gross",
+        status="invalid_output",
+        searched_at=datetime.now(timezone.utc),
+    )
+    session.add(gross_outcome)
+    session.commit()
+
+    outcomes = session.query(ResearchOutcome).filter_by(
+        attempt_id="attempt_001"
+    ).all()
+
+    assert {outcome.financial_metric for outcome in outcomes} == {
+        "production_budget",
+        "worldwide_gross",
+    }
+
+
 def test_claim_can_have_multiple_supporting_sources(session):
     _, _, claim, _, _ = create_movie_graph(session)
 
@@ -143,7 +180,6 @@ def test_claim_can_have_multiple_supporting_sources(session):
     second_junction = BudgetClaimSource(
         claim_id=claim.claim_id,
         source_id=second_source.source_id,
-        evidence_quote="The production budget was reportedly $10 million.",
     )
 
     session.add_all([second_source, second_junction])
@@ -151,6 +187,25 @@ def test_claim_can_have_multiple_supporting_sources(session):
     session.refresh(claim)
 
     assert len(claim.budget_claim_sources) == 2
+
+
+def test_claim_can_have_multiple_evidence_records(session):
+    _, source, claim, _, _ = create_movie_graph(session)
+
+    evidence = Evidence(
+        evidence_id="evidence_002",
+        source_id=source.source_id,
+        evidence_quote="A second exact quotation.",
+    )
+    association = BudgetClaimSourceEvidence(
+        claim_id=claim.claim_id,
+        evidence_id=evidence.evidence_id,
+    )
+    session.add_all([evidence, association])
+    session.commit()
+    session.refresh(claim)
+
+    assert len(claim.budget_claim_source_evidence) == 2
 
 
 def test_deleting_movie_cascades_to_claims_and_research(session):

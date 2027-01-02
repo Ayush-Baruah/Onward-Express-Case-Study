@@ -39,6 +39,19 @@ def test_budget_claim_accepts_valid_data():
     assert claim.verification_status == "verified"
 
 
+def test_budget_claim_accepts_missing_exa_confidence_fields():
+    data = valid_budget_claim_data()
+    data.pop("claim_confidence")
+    data.pop("confidence_score")
+    data.pop("verification_status")
+
+    claim = BudgetClaim(**data)
+
+    assert claim.claim_confidence is None
+    assert claim.confidence_score is None
+    assert claim.verification_status is None
+
+
 def test_total_budget_claim_can_define_its_scope():
     data = valid_budget_claim_data()
     data.update({

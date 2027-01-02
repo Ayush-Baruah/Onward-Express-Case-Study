@@ -39,6 +39,18 @@ def test_source_reliability_defaults_to_unknown():
     assert source.source_reliability == "unknown"
 
 
+def test_source_accepts_missing_exa_author_and_type():
+    source = Source(
+        source_id="source_001",
+        source_name="Example Publication",
+        source_url="https://example.com/film",
+        source_author=None,
+    )
+
+    assert source.source_author is None
+    assert source.source_type == "unknown"
+
+
 def test_source_rejects_empty_source_id():
     with pytest.raises(ValidationError):
         Source(

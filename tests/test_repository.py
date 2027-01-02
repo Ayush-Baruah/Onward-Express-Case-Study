@@ -1,0 +1,102 @@
+from pathlib import Path
+
+import pytest
+from sqlalchemy import create_engine, event, func, select
+from sqlalchemy.orm import Session
+
+from movie_budget_enrichment.database.orm_models import (
+    Base,
+    BudgetClaim,
+    BudgetClaimSource,
+    BudgetClaimSourceEvidence,
+    Evidence,
+    ResearchOutcome,
+    Source,
+)
+from movie_budget_enrichment.persistence.repository import (
+    map_observation,
+    persist_pilot_output,
+)
+
+
+@pytest.fixture
+def session():
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+
+    @event.listens_for(engine, "connect")
+    def enable_foreign_keys(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+    Base.metadata.create_all(engine)
+    with Session(engine) as db_session:
+        yield db_session
+    Base.metadata.drop_all(engine)
+    engine.dispose()
+
+
+def gross_observation(**overrides):
+    row = {
+        "imdb_id": "tt1234567",
+        "financial_metric": "worldwide_gross",
+        "amount": "677800000",
+        "currency": "USD",
+        "budget_type": "production",
+        "budget_basis": "unspecified",
+        "total_scope": [],
+        "source_name": "Wikipedia",
+        "source_url": "https://example.com/film",
+        "evidence_quote": "The worldwide gross was $677.8 million.",
+        "source_author": None,
+    }
+    row.update(overrides)
+    return row
+
+
+def test_map_observation_normalizes_worldwide_gross_fields():
+    mapped = map_observation(gross_observation())
+
+    assert mapped.claim.budget_type is None
+    assert mapped.claim.budget_basis is None
+    assert mapped.claim.total_scope is None
+    assert mapped.claim.claim_confidence is None
+    assert mapped.claim.confidence_score is None
+    assert mapped.claim.verification_status is None
+
+
+def test_map_observation_does_not_invent_missing_source_metadata():
+    mapped = map_observation(gross_observation(source_author=None))
+
+    assert mapped.source.source_author is None
+    assert mapped.source.source_type == "unknown"
+    assert mapped.source.source_reliability == "unknown"
+
+
+def test_repository_deduplicates_claim_and_preserves_evidence(session):
+    first = gross_observation(evidence_quote="First exact quote.")
+    second = gross_observation(evidence_quote="Second exact quote.")
+
+    mapped_first = map_observation(first)
+    mapped_second = map_observation(second)
+    assert mapped_first.claim.claim_id == mapped_second.claim.claim_id
+    assert mapped_first.evidence.evidence_id != mapped_second.evidence.evidence_id
+
+
+def test_persist_pilot_output_maps_real_retry7_artifacts(session):
+    output_dir = Path("data/output/exa_pilot_2016_retry7")
+
+    summary = persist_pilot_output(session, output_dir)
+    session.commit()
+
+    assert summary.movies == 10
+    assert summary.observations > 0
+    assert summary.mapping_errors == []
+    assert session.scalar(select(func.count()).select_from(Source)) > 0
+    assert session.scalar(select(func.count()).select_from(BudgetClaim)) > 0
+    assert session.scalar(select(func.count()).select_from(Evidence)) > 0
+    assert session.scalar(select(func.count()).select_from(BudgetClaimSource)) > 0
+    assert session.scalar(
+        select(func.count()).select_from(BudgetClaimSourceEvidence)
+    ) > 0
+    assert session.scalar(select(func.count()).select_from(ResearchOutcome)) > 0

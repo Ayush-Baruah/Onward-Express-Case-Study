@@ -57,6 +57,12 @@ def test_research_outcome_accepts_failed():
     assert outcome.status == "failed"
 
 
+def test_research_outcome_accepts_invalid_output():
+    outcome = make_outcome(status="invalid_output")
+
+    assert outcome.status == "invalid_output"
+
+
 def test_research_outcome_accepts_omitted_notes():
     outcome = make_outcome(notes=None)
 
@@ -177,6 +183,27 @@ def test_research_outcome_preserves_independent_attempt_data():
 
     assert first_attempt.notes != second_attempt.notes
     assert first_attempt.attempt_id != second_attempt.attempt_id
+
+
+def test_one_attempt_can_have_two_metric_outcomes():
+    timestamp = datetime.now(timezone.utc)
+
+    production = make_outcome(
+        attempt_id="attempt_shared",
+        financial_metric="production_budget",
+        status="found",
+        searched_at=timestamp,
+    )
+    gross = make_outcome(
+        attempt_id="attempt_shared",
+        financial_metric="worldwide_gross",
+        status="invalid_output",
+        searched_at=timestamp,
+    )
+
+    assert production.attempt_id == gross.attempt_id
+    assert production.financial_metric == "production_budget"
+    assert gross.financial_metric == "worldwide_gross"
 
 
 outcome = make_outcome()
