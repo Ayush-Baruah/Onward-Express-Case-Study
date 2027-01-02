@@ -1,0 +1,116 @@
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
+
+from movie_budget_enrichment.database.orm_models import Movie as OrmMovie
+from movie_budget_enrichment.models import Movie
+from movie_budget_enrichment.persistence.batch_runner import run_batches
+
+
+pytestmark = pytest.mark.integration
+
+
+def make_movie(imdb_id: str) -> Movie:
+    return Movie(
+        imdb_id=imdb_id,
+        title=f"Batch integration {imdb_id}",
+        release_year=2016,
+        genres=["Drama"],
+        interests=["Drama"],
+        primary_genre="Drama",
+    )
+
+
+def persist_movie_records(session, records):
+    for record in records:
+        session.add(OrmMovie(**record))
+
+
+def test_completed_batches_remain_committed_when_later_research_fails(
+    mysql_engine,
+):
+    suffix = uuid4().hex[:7]
+    imdb_ids = [f"tt{suffix}{index}" for index in range(3)]
+    movies = [make_movie(imdb_id) for imdb_id in imdb_ids]
+    session_factory = sessionmaker(bind=mysql_engine)
+
+    def research_movie(movie):
+        if movie.imdb_id == imdb_ids[2]:
+            raise RuntimeError("simulated Exa failure")
+        return {
+            "imdb_id": movie.imdb_id,
+            "title": movie.title,
+            "release_year": movie.release_year,
+            "genres": movie.genres,
+            "interests": movie.interests,
+            "primary_genre": movie.primary_genre,
+        }
+
+    with pytest.raises(RuntimeError, match="simulated Exa failure"):
+        run_batches(
+            movies,
+            research_movie=research_movie,
+            session_factory=session_factory,
+            persist_batch=persist_movie_records,
+            batch_size=2,
+        )
+
+    with Session(mysql_engine) as session:
+        persisted_ids = set(
+            session.scalars(
+                select(OrmMovie.imdb_id).where(
+                    OrmMovie.imdb_id.in_(imdb_ids)
+                )
+            )
+        )
+
+        assert persisted_ids == set(imdb_ids[:2])
+
+        for imdb_id in imdb_ids[:2]:
+            session.delete(session.get(OrmMovie, imdb_id))
+        session.commit()
+
+
+def test_database_failure_rolls_back_every_movie_in_current_batch(
+    mysql_engine,
+):
+    suffix = uuid4().hex[:7]
+    imdb_ids = [f"tt{suffix}{index}" for index in range(2)]
+    movies = [make_movie(imdb_id) for imdb_id in imdb_ids]
+    session_factory = sessionmaker(bind=mysql_engine)
+
+    def research_movie(movie):
+        return {
+            "imdb_id": movie.imdb_id,
+            "title": movie.title,
+            "release_year": movie.release_year,
+            "genres": movie.genres,
+            "interests": movie.interests,
+            "primary_genre": movie.primary_genre,
+        }
+
+    def fail_after_first_insert(session, records):
+        session.add(OrmMovie(**records[0]))
+        raise RuntimeError("simulated persistence failure")
+
+    with pytest.raises(RuntimeError, match="simulated persistence failure"):
+        run_batches(
+            movies,
+            research_movie=research_movie,
+            session_factory=session_factory,
+            persist_batch=fail_after_first_insert,
+            batch_size=2,
+        )
+
+    with Session(mysql_engine) as session:
+        persisted_ids = set(
+            session.scalars(
+                select(OrmMovie.imdb_id).where(
+                    OrmMovie.imdb_id.in_(imdb_ids)
+                )
+            )
+        )
+
+    assert persisted_ids == set()
