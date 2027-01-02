@@ -1,6 +1,7 @@
-from pathlib import Path
-
 import pytest
+import json
+
+from pathlib import Path
 from sqlalchemy import create_engine, event, func, select
 from sqlalchemy.orm import Session
 
@@ -10,6 +11,7 @@ from movie_budget_enrichment.database.orm_models import (
     BudgetClaimSource,
     BudgetClaimSourceEvidence,
     Evidence,
+    Movie,
     ResearchOutcome,
     Source,
 )
@@ -99,6 +101,95 @@ def test_persist_pilot_output_maps_real_retry7_artifacts(session):
         select(func.count()).select_from(BudgetClaimSourceEvidence)
     ) > 0
     assert session.scalar(select(func.count()).select_from(ResearchOutcome)) > 0
+
+def test_persist_pilot_output_preserves_movie_metadata(session, tmp_path):
+    output_dir = tmp_path / "pilot_output"
+    result_dir = (
+        output_dir
+        / "tt1234567"
+        / "attempt_001"
+        / "results"
+    )
+    result_dir.mkdir(parents=True)
+
+    record = {
+        "attempt_id": "attempt-001",
+        "imdb_id": "tt1234567",
+        "title": "Example Movie",
+        "release_year": 2016,
+        "genres": ["Drama", "Crime"],
+        "interests": ["Drama", "Crime", "Thriller"],
+        "primary_genre": "Drama",
+        "searched_at": "2026-12-31T12:00:00+00:00",
+        "metric_outcomes": [],
+        "observations": [],
+    }
+
+    (result_dir / "outcome.json").write_text(
+        json.dumps(record),
+        encoding="utf-8",
+    )
+
+    summary = persist_pilot_output(session, output_dir)
+
+    movie = session.get(Movie, "tt1234567")
+
+    assert summary.movies == 1
+    assert movie is not None
+    assert movie.genres == ["Drama", "Crime"]
+    assert movie.interests == ["Drama", "Crime", "Thriller"]
+    assert movie.primary_genre == "Drama"
+
+def test_persist_pilot_output_preserves_existing_movie_metadata(
+    session,
+    tmp_path,
+):
+    movie = Movie(
+        imdb_id="tt1234567",
+        title="Example Movie",
+        release_year=2016,
+        genres=["Drama", "Crime"],
+        interests=["Drama", "Crime", "Thriller"],
+        primary_genre="Drama",
+    )
+    session.add(movie)
+    session.flush()
+
+    output_dir = tmp_path / "pilot_output"
+    result_dir = (
+        output_dir
+        / "tt1234567"
+        / "attempt_001"
+        / "results"
+    )
+    result_dir.mkdir(parents=True)
+
+    record = {
+        "attempt_id": "attempt-001",
+        "imdb_id": "tt1234567",
+        "title": "Example Movie",
+        "release_year": 2016,
+        "searched_at": "2026-12-31T12:00:00+00:00",
+        "metric_outcomes": [],
+        "observations": [],
+    }
+
+    (result_dir / "outcome.json").write_text(
+        json.dumps(record),
+        encoding="utf-8",
+    )
+
+    persist_pilot_output(session, output_dir)
+
+    persisted_movie = session.get(Movie, "tt1234567")
+
+    assert persisted_movie.genres == ["Drama", "Crime"]
+    assert persisted_movie.interests == [
+        "Drama",
+        "Crime",
+        "Thriller",
+    ]
+    assert persisted_movie.primary_genre == "Drama"
 
 def test_map_observation_maps_publisher_and_article_title():
     mapped = map_observation(gross_observation(

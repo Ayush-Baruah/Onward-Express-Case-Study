@@ -440,6 +440,7 @@ def _write_json(path: Path, value: Any) -> None:
 
 
 
+
 def run_pilot(
     exa_client,
     movies: list[Movie],
@@ -456,12 +457,14 @@ def run_pilot(
     for movie in movies:
         movie_dir = output_dir / movie.imdb_id
         movie_dir.mkdir(parents=True, exist_ok=True)
+
         existing_attempts = sorted(
             path for path in movie_dir.glob("attempt_*")
             if path.is_dir() and path.name.removeprefix("attempt_").isdigit()
         )
         attempt_numbers = [
-            int(path.name.removeprefix("attempt_")) for path in existing_attempts
+            int(path.name.removeprefix("attempt_"))
+            for path in existing_attempts
         ]
         next_attempt_number = max(attempt_numbers, default=0) + 1
 
@@ -469,11 +472,15 @@ def run_pilot(
         for attempt_dir in existing_attempts:
             outcome_path = attempt_dir / "results" / "outcome.json"
             if outcome_path.exists():
-                records.append(json.loads(outcome_path.read_text(encoding="utf-8")))
+                records.append(
+                    json.loads(outcome_path.read_text(encoding="utf-8"))
+                )
+
         records.sort(key=lambda record: record.get("searched_at", ""))
 
         found_metrics = set()
         not_found_counts = {metric: 0 for metric in all_metrics}
+
         for record in records:
             outcomes = record.get("metric_outcomes", [])
             found_in_attempt = {
@@ -481,13 +488,17 @@ def run_pilot(
                 for outcome in outcomes
                 if outcome.get("status") == "found"
             }
+
             for outcome in outcomes:
                 metric = outcome.get("financial_metric")
                 status = outcome.get("status")
+
                 if metric not in not_found_counts:
                     continue
+
                 if status == "found":
                     found_metrics.add(metric)
+
                 elif status == "not_found":
                     # A mixed initial search that found another metric is
                     # discovery, not a dedicated unsuccessful retry for this
@@ -495,6 +506,7 @@ def run_pilot(
                     # subsequent metric-specific searches.
                     if not found_in_attempt:
                         not_found_counts[metric] += 1
+
                 elif status == "consistently_not_found":
                     not_found_counts[metric] = not_found_threshold
 
@@ -506,6 +518,7 @@ def run_pilot(
                 if metric not in found_metrics
                 and not_found_counts[metric] < not_found_threshold
             ]
+
         if not metrics_to_research:
             skipped += 1
             continue
@@ -515,16 +528,23 @@ def run_pilot(
         result_dir = attempt_dir / "results"
         raw_dir.mkdir(parents=True)
         result_dir.mkdir(parents=True)
+
         raw_path = raw_dir / "exa_response.json"
         result_path = result_dir / "outcome.json"
         attempt_id = str(uuid.uuid4())
         searched_at = datetime.now(timezone.utc).isoformat()
 
         try:
-            result = research_movie(exa_client, movie, metrics_to_research)
+            result = research_movie(
+                exa_client,
+                movie,
+                metrics_to_research,
+            )
             _write_json(raw_path, result.pop("raw_response"))
+
             found_now = set(result["metrics_with_observations"])
             validation_errors = result.get("validation_errors", [])
+
             has_unattributed_errors = any(
                 error.get("financial_metric") not in metrics_to_research
                 for error in validation_errors
@@ -534,6 +554,7 @@ def run_pilot(
                 for error in validation_errors
                 if error.get("financial_metric") in metrics_to_research
             }
+
             metric_outcomes = []
             for metric in metrics_to_research:
                 if metric in found_now:
@@ -544,30 +565,41 @@ def run_pilot(
                     status = "consistently_not_found"
                 else:
                     status = "not_found"
+
                 metric_outcomes.append({
                     "financial_metric": metric,
                     "status": status,
                 })
+
             record = {
                 "attempt_id": attempt_id,
                 "imdb_id": movie.imdb_id,
                 "title": movie.title,
                 "release_year": movie.release_year,
+                "genres": movie.genres,
+                "interests": movie.interests,
+                "primary_genre": movie.primary_genre,
                 "searched_at": searched_at,
                 **result,
                 "metric_outcomes": metric_outcomes,
                 "raw_response_file": str(raw_path),
             }
             completed += 1
+
         except Exception as exc:
             raw_response = getattr(exc, "raw_response", None)
+
             if raw_response is not None:
                 _write_json(raw_path, raw_response)
+
             record = {
                 "attempt_id": attempt_id,
                 "imdb_id": movie.imdb_id,
                 "title": movie.title,
                 "release_year": movie.release_year,
+                "genres": movie.genres,
+                "interests": movie.interests,
+                "primary_genre": movie.primary_genre,
                 "searched_at": searched_at,
                 "status": "failed",
                 "error_type": type(exc).__name__,
@@ -577,17 +609,26 @@ def run_pilot(
                     for metric in metrics_to_research
                 ],
             }
+
             if raw_response is not None:
                 record["raw_response_file"] = str(raw_path)
+
             failed += 1
+
         _write_json(result_path, record)
 
     observation_count = 0
-    with (output_dir / "observations.jsonl").open("w", encoding="utf-8") as file:
+    with (output_dir / "observations.jsonl").open(
+        "w",
+        encoding="utf-8",
+    ) as file:
         for result_path in sorted(
             output_dir.glob("*/attempt_*/results/outcome.json")
         ):
-            record = json.loads(result_path.read_text(encoding="utf-8"))
+            record = json.loads(
+                result_path.read_text(encoding="utf-8")
+            )
+
             for observation in record.get("observations", []):
                 row = {
                     "attempt_id": record["attempt_id"],
@@ -596,8 +637,11 @@ def run_pilot(
                     "release_year": record["release_year"],
                     **observation,
                 }
-                file.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+                file.write(
+                    json.dumps(row, ensure_ascii=False, default=str) + "\n"
+                )
                 observation_count += 1
+
     summary = {
         "movies_submitted": len(movies),
         "completed": completed,
@@ -606,7 +650,9 @@ def run_pilot(
         "observations": observation_count,
     }
     _write_json(output_dir / "summary.json", summary)
+
     return summary
+
 
 
 def main() -> None:

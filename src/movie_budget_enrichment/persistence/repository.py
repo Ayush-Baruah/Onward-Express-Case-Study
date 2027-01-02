@@ -252,8 +252,9 @@ def persist_pilot_output(session: Session, output_dir: Path) -> PilotPersistence
                     imdb_id=imdb_id,
                     title=record["title"],
                     release_year=int(record["release_year"]),
-                    genres=[],
-                    interests=[],
+                    genres=record.get("genres") or [],
+                    interests=record.get("interests") or [],
+                    primary_genre=record.get("primary_genre"),
                 ))
             seen_movies.add(imdb_id)
 

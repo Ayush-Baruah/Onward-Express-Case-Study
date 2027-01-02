@@ -19,7 +19,9 @@ def make_movie():
         imdb_id="tt0111161",
         title="The Shawshank Redemption",
         release_year=1994,
-        genres=["Drama"],
+        genres=["Drama", "Crime"],
+        interests=["Drama", "Crime", "Thriller"],
+        primary_genre="Drama",
     )
 
 
@@ -338,6 +340,11 @@ def test_research_attempts_are_preserved_independently(tmp_path):
         json.loads(path.read_text(encoding="utf-8"))
         for path in result_files
     ]
+
+    for record in records:
+        assert record["genres"] == ["Drama", "Crime"]
+        assert record["interests"] == ["Drama", "Crime", "Thriller"]
+        assert record["primary_genre"] == "Drama"
 
     assert len({record["attempt_id"] for record in records}) == 2
 
