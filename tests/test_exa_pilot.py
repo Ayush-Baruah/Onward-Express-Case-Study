@@ -285,19 +285,30 @@ def test_research_movie_extracts_exa_publication_date():
     assert observation["published_date"] == "2016-11-04"
 
 
-def test_research_movie_separates_timestamp_appended_to_author():
+@pytest.mark.parametrize(
+    ("author", "expected_author", "expected_date"),
+    [
+        ("Jeremy Kay 2017-02-17T18", "Jeremy Kay", "2017-02-17"),
+        ("Matt Mueller 2016-12-14T10", "Matt Mueller", "2016-12-14"),
+    ],
+)
+def test_research_movie_separates_timestamp_appended_to_author(
+    author,
+    expected_author,
+    expected_date,
+):
     result = research_movie(
         FakeExa(make_response(
             {"observations": [make_budget_observation()]},
-            author="Jeremy Kay 2017-02-17T18:24:00+00:00",
+            author=author,
         )),
         make_movie(),
     )
 
     observation = result["observations"][0]
 
-    assert observation["source_author"] == "Jeremy Kay"
-    assert observation["published_date"] == "2017-02-17"
+    assert observation["source_author"] == expected_author
+    assert observation["published_date"] == expected_date
 
 
 def test_research_movie_leaves_missing_publication_date_null():
