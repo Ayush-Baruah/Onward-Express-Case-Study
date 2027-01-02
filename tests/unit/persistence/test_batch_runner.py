@@ -211,3 +211,41 @@ def test_skips_fully_researched_batch_without_opening_write_session():
     research_movie.assert_not_called()
     session_factory.assert_not_called()
     persist_batch.assert_not_called()
+
+
+
+def test_researches_only_candidate_missing_metrics_not_terminal_in_database():
+    movies = [make_movie("tt0000001"), make_movie("tt0000002")]
+    session = FakeSession()
+    researched = []
+
+    def candidate_missing_metrics(movie):
+        return {
+            "tt0000001": {"worldwide_gross"},
+            "tt0000002": {"production_budget", "worldwide_gross"},
+        }[movie.imdb_id]
+
+    def load_terminal_metrics(movie_batch):
+        return {
+            "tt0000001": {"production_budget"},
+            "tt0000002": {"worldwide_gross"},
+        }
+
+    def research_movie(movie, pending_metrics):
+        researched.append((movie.imdb_id, pending_metrics))
+        return {"imdb_id": movie.imdb_id, "metrics": pending_metrics}
+
+    run_batches(
+        movies,
+        research_movie=research_movie,
+        session_factory=lambda: session,
+        persist_batch=lambda db_session, results: None,
+        load_terminal_metrics=load_terminal_metrics,
+        candidate_missing_metrics=candidate_missing_metrics,
+    )
+
+    assert researched == [
+        ("tt0000001", frozenset({"worldwide_gross"})),
+        ("tt0000002", frozenset({"production_budget"})),
+    ]
+    session.commit.assert_called_once_with()
