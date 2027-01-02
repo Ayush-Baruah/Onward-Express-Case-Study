@@ -249,3 +249,17 @@ def test_researches_only_candidate_missing_metrics_not_terminal_in_database():
         ("tt0000002", frozenset({"production_budget"})),
     ]
     session.commit.assert_called_once_with()
+
+
+
+def test_rejects_unsupported_candidate_missing_metric():
+    movie = make_movie("tt0000001")
+
+    with pytest.raises(ValueError, match="unsupported metrics"):
+        run_batches(
+            [movie],
+            research_movie=Mock(),
+            session_factory=Mock(),
+            persist_batch=Mock(),
+            candidate_missing_metrics=lambda item: {"opening_weekend"},
+        )
