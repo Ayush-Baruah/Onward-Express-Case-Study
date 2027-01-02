@@ -959,3 +959,27 @@ def test_research_movie_preserves_production_budget_fields():
     assert observation["budget_type"] == "production"
     assert observation["budget_basis"] == "unspecified"
     assert observation["total_scope"] is None
+
+
+def test_run_pilot_can_research_only_selected_metrics_for_movie(tmp_path):
+    from movie_budget_enrichment.exa_pilot import run_pilot
+
+    movie = make_movie()
+    client = FakeExa(make_response({
+        "observations": [make_budget_observation(), make_gross_observation()],
+    }))
+
+    run_pilot(
+        client,
+        [movie],
+        tmp_path / "research",
+        metrics_by_movie={movie.imdb_id: {"production_budget"}},
+    )
+
+    record = read_attempt_records(tmp_path / "research", movie.imdb_id)[0]
+
+    assert [item["financial_metric"] for item in record["metric_outcomes"]] == [
+        "production_budget",
+    ]
+    assert "production budget" in client.calls[0]["query"]
+    assert "worldwide box-office gross" not in client.calls[0]["query"]
