@@ -8,7 +8,7 @@ import json
 import os
 import re
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal
@@ -283,6 +283,54 @@ def _quote_match(quote: str, result: Any) -> bool | None:
     return normalise(quote) in normalise(text)
 
 
+def _publication_date(value: Any) -> str | None:
+    """Normalize Exa publication metadata to the date stored by Evidence."""
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value.date().isoformat()
+    if isinstance(value, date):
+        return value.isoformat()
+
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        return date.fromisoformat(text[:10]).isoformat()
+    except ValueError:
+        return None
+
+
+def _source_metadata(result: Any) -> tuple[str | None, str | None]:
+    """Return a clean author and publication date from an Exa result.
+
+    Prefer Exa's dedicated published_date field. Some Screen Daily results
+    append an ISO timestamp to the author string, so use that only as a
+    fallback date and remove it from the author value.
+    """
+    author_value = getattr(result, "author", None)
+    author = str(author_value).strip() if author_value is not None else None
+    author = author or None
+
+    published_date = getattr(result, "published_date", None)
+    extra = getattr(result, "model_extra", None)
+    if published_date is None and isinstance(extra, dict):
+        published_date = extra.get("published_date")
+    normalized_date = _publication_date(published_date)
+
+    if author:
+        match = re.search(
+            r"\s+(\d{4}-\d{2}-\d{2})(?:T[^\s]*)?\s*$",
+            author,
+        )
+        if match:
+            if normalized_date is None:
+                normalized_date = _publication_date(match.group(1))
+            author = author[:match.start()].strip() or None
+
+    return author, normalized_date
+
+
 def research_movie(
     exa_client: Any,
     movie: Movie,
@@ -361,9 +409,11 @@ def research_movie(
                         "manually inspect the source page."
                     )
 
+                source_author, published_date = _source_metadata(source_result)
                 observations.append({
                     **observation.model_dump(mode="json"),
-                    "source_author": getattr(source_result, "author", None),
+                    "source_author": source_author,
+                    "published_date": published_date,
                     "retrieved_title": getattr(source_result, "title", None),
                     "quote_found_in_highlights": quote_found,
                 })

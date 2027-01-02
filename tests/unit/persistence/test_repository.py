@@ -204,6 +204,22 @@ def test_map_observation_maps_publisher_and_article_title():
     )
 
 
+def test_map_observation_maps_publication_date_to_evidence():
+    mapped = map_observation(gross_observation(
+        published_date="2016-11-04",
+    ))
+
+    assert mapped.evidence.published_date.isoformat() == "2016-11-04"
+
+
+def test_map_observation_preserves_missing_publication_date_as_null():
+    mapped = map_observation(gross_observation(
+        published_date=None,
+    ))
+
+    assert mapped.evidence.published_date is None
+
+
 def test_map_observation_allows_missing_article_title():
     mapped = map_observation(gross_observation(
         retrieved_title=None,
