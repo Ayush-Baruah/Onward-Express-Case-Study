@@ -35,7 +35,7 @@ def test_researches_entire_batch_before_opening_database_session():
     session = FakeSession()
     session_factory = Mock(side_effect=lambda: events.append("session") or session)
 
-    def research_movie(movie):
+    def research_movie(movie, pending_metrics):
         events.append(f"research:{movie.imdb_id}")
         return {"imdb_id": movie.imdb_id}
 
@@ -146,3 +146,68 @@ def test_batch_size_is_configurable_and_each_batch_commits_once():
     for session in sessions:
         session.commit.assert_called_once_with()
         session.rollback.assert_not_called()
+
+
+
+def test_researches_only_metrics_without_terminal_outcomes():
+    movies = [make_movie("tt0000001"), make_movie("tt0000002")]
+    session = FakeSession()
+    researched = []
+
+    def load_terminal_metrics(movie_batch):
+        assert [movie.imdb_id for movie in movie_batch] == [
+            "tt0000001",
+            "tt0000002",
+        ]
+        return {
+            "tt0000001": {"production_budget"},
+            "tt0000002": {
+                "production_budget",
+                "worldwide_gross",
+            },
+        }
+
+    def research_movie(movie, pending_metrics):
+        researched.append((movie.imdb_id, pending_metrics))
+        return {"imdb_id": movie.imdb_id, "metrics": pending_metrics}
+
+    persisted = []
+    run_batches(
+        movies,
+        research_movie=research_movie,
+        session_factory=lambda: session,
+        persist_batch=lambda db_session, results: persisted.extend(results),
+        load_terminal_metrics=load_terminal_metrics,
+        batch_size=2,
+    )
+
+    assert researched == [
+        ("tt0000001", frozenset({"worldwide_gross"})),
+    ]
+    assert len(persisted) == 1
+    session.commit.assert_called_once_with()
+
+
+def test_skips_fully_researched_batch_without_opening_write_session():
+    movies = [make_movie("tt0000001"), make_movie("tt0000002")]
+    session_factory = Mock()
+    research_movie = Mock()
+    persist_batch = Mock()
+
+    run_batches(
+        movies,
+        research_movie=research_movie,
+        session_factory=session_factory,
+        persist_batch=persist_batch,
+        load_terminal_metrics=lambda batch: {
+            movie.imdb_id: {
+                "production_budget",
+                "worldwide_gross",
+            }
+            for movie in batch
+        },
+    )
+
+    research_movie.assert_not_called()
+    session_factory.assert_not_called()
+    persist_batch.assert_not_called()
