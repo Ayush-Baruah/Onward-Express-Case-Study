@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from itertools import islice
 from typing import Any, TypeVar
 
@@ -10,6 +10,11 @@ from movie_budget_enrichment.models import Movie
 
 
 ResearchResult = TypeVar("ResearchResult")
+
+REQUIRED_FINANCIAL_METRICS = frozenset({
+    "production_budget",
+    "worldwide_gross",
+})
 
 
 def _iter_batches(
@@ -26,18 +31,28 @@ def _iter_batches(
 def run_batches(
     movies: Iterable[Movie],
     *,
-    research_movie: Callable[[Movie], ResearchResult],
+    research_movie: Callable[[Movie, frozenset[str]], ResearchResult],
     session_factory: Callable[[], Session],
     persist_batch: Callable[[Session, list[ResearchResult]], Any],
+    load_terminal_metrics: (
+        Callable[[list[Movie]], Mapping[str, set[str] | frozenset[str]]]
+        | None
+    ) = None,
     batch_size: int = 2,
 ) -> None:
     """
     Research and persist movies in atomic, independently committed batches.
 
-    All research in a batch completes before a database session is opened.
-    A research exception therefore leaves that batch untouched. Each completed
-    batch is persisted in one session and committed once; persistence or commit
-    failures trigger rollback and are re-raised.
+    When supplied, load_terminal_metrics reads the existing checkpoint for the
+    batch before research starts. Only metrics without a terminal outcome are
+    passed to research_movie. The callback should use a short-lived read-only
+    session; no write transaction is opened until all research in the batch
+    has completed.
+
+    A metric is terminal only after found, not_found, or
+    consistently_not_found. failed and invalid_output outcomes are deliberately
+    retried on a later run. Each completed batch is persisted in one session
+    and committed once; persistence or commit failures trigger rollback.
     """
     if isinstance(batch_size, bool) or not isinstance(batch_size, int):
         raise ValueError("batch_size must be a positive integer")
@@ -46,13 +61,27 @@ def run_batches(
         raise ValueError("batch_size must be a positive integer")
 
     for movie_batch in _iter_batches(movies, batch_size):
-        # Keep all external research outside the database transaction.
-        results = [
-            research_movie(movie)
-            for movie in movie_batch
-        ]
+        terminal_by_movie = (
+            load_terminal_metrics(movie_batch)
+            if load_terminal_metrics is not None
+            else {}
+        )
 
-        # A single transaction is the persistence boundary for this batch.
+        results: list[ResearchResult] = []
+        for movie in movie_batch:
+            terminal = frozenset(
+                terminal_by_movie.get(movie.imdb_id, set())
+            )
+            pending_metrics = REQUIRED_FINANCIAL_METRICS - terminal
+            if not pending_metrics:
+                continue
+            results.append(research_movie(movie, frozenset(pending_metrics)))
+
+        # A fully researched batch has nothing to write and needs no transaction.
+        if not results:
+            continue
+
+        # All external research for this batch finishes before writes begin.
         with session_factory() as session:
             try:
                 persist_batch(session, results)
