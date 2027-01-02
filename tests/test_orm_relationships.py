@@ -50,7 +50,7 @@ def create_movie_graph(session):
 
     source = Source(
         source_id="source_001",
-        source_name="Test Publication",
+        source_publisher="Test Publication",
         source_author="Test Author",
         source_url="https://example.com/article",
         source_type="trade_publication",
@@ -66,7 +66,6 @@ def create_movie_graph(session):
         budget_type="production",
         budget_basis="gross",
         claim_confidence="high",
-        confidence_score=0.95,
         verification_status="verified",
     )
 
@@ -122,7 +121,6 @@ def test_movie_can_have_multiple_claims_and_research_outcomes(session):
         budget_type="production",
         budget_basis="gross",
         claim_confidence="medium",
-        confidence_score=0.70,
         verification_status="unverified",
     )
 
@@ -170,7 +168,7 @@ def test_claim_can_have_multiple_supporting_sources(session):
 
     second_source = Source(
         source_id="source_002",
-        source_name="Second Publication",
+        source_publisher="Second Publication",
         source_author="Second Author",
         source_url="https://example.com/second",
         source_type="news_publication",

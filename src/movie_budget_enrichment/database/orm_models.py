@@ -126,13 +126,18 @@ class Source(Base):
         primary_key=True,
     )
 
-    source_name: Mapped[str] = mapped_column(
+    source_publisher: Mapped[str] = mapped_column(
         String(512),
         nullable=False,
     )
 
     source_author: Mapped[str | None] = mapped_column(
         String(512),
+        nullable=True,
+    )
+
+    source_article_title: Mapped[str | None] = mapped_column(
+        String(1024),
         nullable=True,
     )
 
@@ -296,11 +301,6 @@ class BudgetClaim(Base):
             "unknown",
             name="claim_confidence_enum",
         ),
-        nullable=True,
-    )
-
-    confidence_score: Mapped[float | None] = mapped_column(
-        Float,
         nullable=True,
     )
 

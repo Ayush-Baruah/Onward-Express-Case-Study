@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
-from sqlalchemy import text
+from sqlalchemy import text, insert
 from sqlalchemy.exc import IntegrityError, DataError
 from uuid import uuid4
 
@@ -41,7 +41,7 @@ def test_mysql_persists_and_retrieves_all_models(mysql_session):
 
     source = Source(
         source_id=source_id,
-        source_name="Integration Test Publication",
+        source_publisher="Integration Test Publication",
         source_author="Test Author",
         source_url=f"https://example.com/{suffix}",
         source_type="trade_publication",
@@ -57,7 +57,6 @@ def test_mysql_persists_and_retrieves_all_models(mysql_session):
         budget_type="production",
         budget_basis="gross",
         claim_confidence="high",
-        confidence_score=0.95,
         verification_status="verified",
         total_scope=None,
     )
@@ -156,7 +155,6 @@ def test_mysql_preserves_decimal_precision(mysql_session):
         budget_type="production",
         budget_basis="gross",
         claim_confidence="high",
-        confidence_score=0.95,
         verification_status="verified",
     )
 
@@ -239,7 +237,6 @@ def test_mysql_enforces_foreign_keys(mysql_session):
         budget_type="production",
         budget_basis="gross",
         claim_confidence="high",
-        confidence_score=0.95,
         verification_status="verified",
     )
 
@@ -266,7 +263,7 @@ def test_mysql_cascades_movie_deletion(mysql_session):
 
     source = Source(
         source_id=source_id,
-        source_name="Cascade Test Publication",
+        source_publisher="Cascade Test Publication",
         source_author="Test Author",
         source_url=f"https://example.com/{suffix}",
         source_type="trade_publication",
@@ -282,7 +279,6 @@ def test_mysql_cascades_movie_deletion(mysql_session):
         budget_type="production",
         budget_basis="gross",
         claim_confidence="high",
-        confidence_score=0.95,
         verification_status="verified",
     )
 
@@ -345,7 +341,7 @@ def test_mysql_rejects_invalid_enum_value(mysql_session):
     statement = text("""
         INSERT INTO source (
             source_id,
-            source_name,
+            source_publisher,
             source_author,
             source_url,
             source_type,
@@ -353,7 +349,7 @@ def test_mysql_rejects_invalid_enum_value(mysql_session):
         )
         VALUES (
             :source_id,
-            :source_name,
+            :source_publisher,
             :source_author,
             :source_url,
             :source_type,
@@ -366,7 +362,7 @@ def test_mysql_rejects_invalid_enum_value(mysql_session):
             statement,
             {
                 "source_id": f"invalid_{suffix}",
-                "source_name": "Invalid ENUM Test",
+                "source_publisher": "Invalid ENUM Test",
                 "source_author": "Test Author",
                 "source_url": "https://example.com/invalid-enum",
                 "source_type": "not_a_real_source_type",
@@ -393,7 +389,7 @@ def test_mysql_enforces_composite_primary_key(mysql_session):
     )
     source = Source(
         source_id=source_id,
-        source_name="Composite Key Test Source",
+        source_publisher="Composite Key Test Source",
         source_author="Test Author",
         source_url=f"https://example.com/{suffix}",
         source_type="trade_publication",
@@ -409,7 +405,6 @@ def test_mysql_enforces_composite_primary_key(mysql_session):
         budget_basis="gross",
         total_scope={},
         claim_confidence="high",
-        confidence_score=0.95,
         verification_status="unverified",
     )
 
@@ -437,14 +432,13 @@ def test_mysql_enforces_composite_primary_key(mysql_session):
     mysql_session.add_all([evidence, evidence_association])
     mysql_session.flush()
 
-    duplicate_association = BudgetClaimSourceEvidence(
-        claim_id=claim_id,
-        evidence_id=evidence.evidence_id,
-    )
-    mysql_session.add(duplicate_association)
-
     with pytest.raises(IntegrityError):
-        mysql_session.flush()
+        mysql_session.execute(
+            insert(BudgetClaimSourceEvidence).values(
+                claim_id=claim_id,
+                evidence_id=evidence.evidence_id,
+            )
+        )
 
     mysql_session.rollback()
 

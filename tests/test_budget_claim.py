@@ -20,7 +20,6 @@ def valid_budget_claim_data():
         "budget_type": "production",
         "budget_basis": "gross",
         "claim_confidence": "high",
-        "confidence_score": 0.95,
         "verification_status": "verified",
     }
 
@@ -35,20 +34,17 @@ def test_budget_claim_accepts_valid_data():
     assert claim.budget_type == "production"
     assert claim.budget_basis == "gross"
     assert claim.claim_confidence == "high"
-    assert claim.confidence_score == 0.95
     assert claim.verification_status == "verified"
 
 
 def test_budget_claim_accepts_missing_exa_confidence_fields():
     data = valid_budget_claim_data()
     data.pop("claim_confidence")
-    data.pop("confidence_score")
     data.pop("verification_status")
 
     claim = BudgetClaim(**data)
 
     assert claim.claim_confidence is None
-    assert claim.confidence_score is None
     assert claim.verification_status is None
 
 
@@ -121,18 +117,6 @@ def test_budget_claim_rejects_invalid_imdb_id():
 def test_budget_claim_rejects_empty_claim_id():
     data = valid_budget_claim_data()
     data["claim_id"] = "   "
-
-    with pytest.raises(ValidationError):
-        BudgetClaim(**data)
-
-
-@pytest.mark.parametrize(
-    "confidence_score",
-    [-0.1, 1.1, -1, 2],
-)
-def test_confidence_score_must_be_between_zero_and_one(confidence_score):
-    data = valid_budget_claim_data()
-    data["confidence_score"] = confidence_score
 
     with pytest.raises(ValidationError):
         BudgetClaim(**data)

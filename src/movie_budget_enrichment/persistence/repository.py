@@ -107,7 +107,13 @@ def map_observation(row: dict[str, Any]) -> MappedObservation:
 
     domain_source = Source(
         source_id=source_id,
-        source_name=str(row["source_name"]).strip(),
+        source_publisher=str(row["source_name"]).strip(),
+        source_article_title=(
+            str(row["retrieved_title"]).strip()
+            if row.get("retrieved_title") is not None
+            and str(row["retrieved_title"]).strip()
+            else None
+        ),
         source_author=source_author,
         source_url=source_url,
         source_type="unknown",
@@ -130,7 +136,6 @@ def map_observation(row: dict[str, Any]) -> MappedObservation:
         budget_basis=budget_basis,
         total_scope=total_scope,
         claim_confidence=None,
-        confidence_score=None,
         verification_status=None,
     )
 
@@ -146,7 +151,8 @@ def map_observation(row: dict[str, Any]) -> MappedObservation:
     return MappedObservation(
         source=Source(
             source_id=domain_source.source_id,
-            source_name=domain_source.source_name,
+            source_publisher=domain_source.source_publisher,
+            source_article_title=domain_source.source_article_title,
             source_author=domain_source.source_author,
             source_url=domain_source.source_url,
             source_type=domain_source.source_type,
@@ -168,13 +174,14 @@ def _merge_source(session: Session, model: Source) -> None:
     orm_source = session.get(OrmSource, model.source_id)
     if orm_source is None:
         session.add(OrmSource(
-            source_id=model.source_id,
-            source_name=model.source_name,
-            source_author=model.source_author,
-            source_url=str(model.source_url),
-            source_type=model.source_type,
-            source_reliability=model.source_reliability,
-        ))
+        source_id=model.source_id,
+        source_publisher=model.source_publisher,
+        source_article_title=model.source_article_title,
+        source_author=model.source_author,
+        source_url=str(model.source_url),
+        source_type=model.source_type,
+        source_reliability=model.source_reliability,
+    ))
 
 
 def _merge_evidence(session: Session, model: Evidence) -> None:
@@ -200,7 +207,6 @@ def _merge_claim(session: Session, model: BudgetClaim) -> None:
         budget_basis=model.budget_basis,
         total_scope=model.total_scope,
         claim_confidence=model.claim_confidence,
-        confidence_score=model.confidence_score,
         verification_status=model.verification_status,
     ))
 

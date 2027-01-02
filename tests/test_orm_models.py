@@ -55,7 +55,8 @@ def test_source_primary_key_and_columns():
 
     expected_columns = {
         "source_id",
-        "source_name",
+        "source_publisher",
+        "source_article_title",
         "source_author",
         "source_url",
         "source_type",
@@ -82,7 +83,6 @@ def test_budget_claim_primary_key_and_columns():
         "budget_basis",
         "total_scope",
         "claim_confidence",
-        "confidence_score",
         "verification_status",
     }
 
@@ -92,7 +92,6 @@ def test_budget_claim_primary_key_and_columns():
 def test_exa_optional_metadata_columns_are_nullable():
     assert Source.__table__.c.source_author.nullable is True
     assert BudgetClaim.__table__.c.claim_confidence.nullable is True
-    assert BudgetClaim.__table__.c.confidence_score.nullable is True
     assert BudgetClaim.__table__.c.verification_status.nullable is True
 
 
@@ -196,3 +195,6 @@ def test_movie_deletion_cascades_to_claims_and_research():
 def test_junction_deletion_cascades_from_claim_and_source():
     for fk in BudgetClaimSource.__table__.foreign_keys:
         assert fk.ondelete == "CASCADE"
+
+def test_budget_claim_does_not_have_confidence_score():
+    assert "confidence_score" not in BudgetClaim.__table__.columns

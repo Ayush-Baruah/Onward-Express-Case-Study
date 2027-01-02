@@ -61,7 +61,6 @@ def test_map_observation_normalizes_worldwide_gross_fields():
     assert mapped.claim.budget_basis is None
     assert mapped.claim.total_scope is None
     assert mapped.claim.claim_confidence is None
-    assert mapped.claim.confidence_score is None
     assert mapped.claim.verification_status is None
 
 
@@ -100,3 +99,23 @@ def test_persist_pilot_output_maps_real_retry7_artifacts(session):
         select(func.count()).select_from(BudgetClaimSourceEvidence)
     ) > 0
     assert session.scalar(select(func.count()).select_from(ResearchOutcome)) > 0
+
+def test_map_observation_maps_publisher_and_article_title():
+    mapped = map_observation(gross_observation(
+        source_name="Variety",
+        retrieved_title="How the Film Became a Global Hit",
+    ))
+
+    assert mapped.source.source_publisher == "Variety"
+    assert (
+        mapped.source.source_article_title
+        == "How the Film Became a Global Hit"
+    )
+
+
+def test_map_observation_allows_missing_article_title():
+    mapped = map_observation(gross_observation(
+        retrieved_title=None,
+    ))
+
+    assert mapped.source.source_article_title is None

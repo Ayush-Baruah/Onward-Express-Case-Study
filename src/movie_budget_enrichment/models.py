@@ -176,24 +176,25 @@ class Movie(BaseModel):
 
 class Source(BaseModel):
     source_id: str
-    source_name: str
+    source_publisher: str
+    source_article_title: str | None = None
     source_author: str | None = None
     source_url: HttpUrl
     source_type: SourceType = "unknown"
     source_reliability: ReliabilityLevel = "unknown"
 
-    @field_validator("source_id", "source_name")
+    @field_validator("source_id", "source_publisher")
     @classmethod
     def validate_nonempty_text(cls, value):
         if not value.strip():
             raise ValueError("Field cannot be empty")
         return value
 
-    @field_validator("source_author")
+    @field_validator("source_article_title", "source_author")
     @classmethod
-    def validate_source_author(cls, value):
+    def validate_optional_text(cls, value):
         if value is not None and not value.strip():
-            raise ValueError("Source author cannot be blank")
+            raise ValueError("Optional text cannot be blank")
         return value
 
 
@@ -236,7 +237,6 @@ class BudgetClaim(BaseModel):
 
     # Confidence and verification
     claim_confidence: ReliabilityLevel | None = None
-    confidence_score: float | None = None
     verification_status: VerificationStatus | None = None
 
     @field_validator("claim_id")
@@ -269,15 +269,6 @@ class BudgetClaim(BaseModel):
     def validate_currency(cls, value):
         if not re.fullmatch(r"[A-Z]{3}", value):
             raise ValueError("Currency must be a 3-letter uppercase code")
-        return value
-
-    @field_validator("confidence_score")
-    @classmethod
-    def validate_confidence_score(cls, value):
-        if value is None:
-            return value
-        if not 0 <= value <= 1:
-            raise ValueError("Confidence score must be between 0 and 1")
         return value
 
     @model_validator(mode="after")
